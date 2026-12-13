@@ -193,7 +193,7 @@ Use "" for anything not visible. Do not guess the origin if it is not printed.`;
     // pours
     const bloom = Math.round(clamp(dose * (mode === 'iced' ? 2.5 : 3), 30, 75));
     const rest = water - bloom;
-    const nPours = opts.pours ? clamp(+opts.pours, 1, 5) : ((mode === 'iced' || ri >= 3) ? 2 : 3);
+    const nPours = Math.max(opts.pours ? clamp(+opts.pours, 1, 5) : ((mode === 'iced' || ri >= 3) ? 2 : 3), Math.min(5, Math.ceil(rest / 0.55 / 235)), Math.ceil(rest / 230));
     const SPLITS = { 1: [1], 2: [0.55, 0.45], 3: [0.4, 0.35, 0.25], 4: [0.3, 0.27, 0.23, 0.2], 5: [0.24, 0.22, 0.2, 0.18, 0.16] };
     const split = SPLITS[nPours];
     const pours = [{ label: 'تفتيح (Bloom)', vol: bloom, temp, pattern: 'spiral', flow: 3.0, pause: funky ? 40 : 35 }];
@@ -211,17 +211,14 @@ Use "" for anything not visible. Do not guess the origin if it is not printed.`;
       });
     });
 
-    // xBloom checks that the pours add up to dose × ratio exactly: pick a 1-decimal ratio
-    // that gives a whole number of ml, and put the difference on the last pour.
+    // xBloom's rules (from xbloom-py's validator): ratio 1:N on a 0.5 grid, integer pour
+    // volumes 0-240 ml, and Σ pours = dose × N (±0.5 ml). Snap N and put the difference on the last pour.
     const sumW = pours.reduce((t, p) => t + p.vol, 0);
-    const g0 = Math.round(sumW / dose * 10) / 10;
-    let xbRatio = g0, target = Math.round(dose * g0 * 100) / 100;
-    for (let k = 0; k <= 3; k++) {
-      const hit = [g0 + k * 0.1, g0 - k * 0.1].map(g => Math.round(g * 10) / 10).find(g => Math.abs(dose * g - Math.round(dose * g)) < 1e-6);
-      if (hit) { xbRatio = hit; target = Math.round(dose * hit); break; }
-    }
-    pours[pours.length - 1].vol = Math.round((pours[pours.length - 1].vol + target - sumW) * 100) / 100;
-    const waterFinal = Math.round(pours.reduce((t, p) => t + p.vol, 0) * 100) / 100;
+    const xbRatio = clamp(Math.round(sumW / dose * 2) / 2, 5, 25);
+    const target = Math.round(dose * xbRatio);
+    pours[pours.length - 1].vol += target - sumW;
+    pours.forEach(p => { p.vol = clamp(Math.round(p.vol), 1, 240); p.pause = clamp(Math.round(p.pause), 0, 59); });
+    const waterFinal = pours.reduce((t, p) => t + p.vol, 0);
 
     const estTime = Math.round(pours.reduce((s, p) => s + p.vol / p.flow + p.pause, 0) + 30);
     const beverage = Math.round(total - dose * 2);
@@ -235,8 +232,8 @@ Use "" for anything not visible. Do not guess the origin if it is not printed.`;
     if (ri >= 3) tips.push('تحميص غامق: إذا طلعت مرّة خشّن الطحنة 2-3 درجات أو نزّل الحرارة درجتين.');
     tips.push('الأرقام نقطة بداية — عدّل الطحنة حسب الطعم.');
 
-    const rpm = [100, 95, 90, 85, 80][ri];
-    return { mode, roast, icePct, nPours, rpm, xbRatio, dose, ratio, total, water: waterFinal, ice, temp, grind, pours, estTime, beverage, cup, tips };
+    const rpm = [100, 90, 90, 80, 80][ri]; // xBloom: 60-120 in steps of 10
+    return { mode, roast, icePct, nPours, rpm, xbRatio, dose, ratio: mode === 'hot' ? xbRatio : ratio, total, water: waterFinal, ice, temp, grind, pours, estTime, beverage, cup, tips };
   }
 
   const PATTERN_AR = { center: 'مركزي (Center)', circular: 'دائري (Circular)', spiral: 'حلزوني (Spiral)' };
