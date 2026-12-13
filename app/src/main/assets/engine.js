@@ -160,6 +160,7 @@ Use "" for anything not visible. Do not guess the origin if it is not printed.`;
     if (opts.strength === 'light') ratio += 1;
     if (opts.strength === 'strong') ratio -= 1;
     if (mode === 'iced') ratio -= 0.5;
+    if (opts.ratio) ratio = clamp(+opts.ratio, 10, 20);
 
     // dose from desired cup size, unless fixed
     const cup = opts.cup || (mode === 'iced' ? 300 : 250);
@@ -168,7 +169,8 @@ Use "" for anything not visible. Do not guess the origin if it is not printed.`;
     if (!opts.dose && cup / (ratio - 2) > 25) tips.push('الكوب كبير على أقصى جرعة للمكينة (25 غ)، فخففت الجرعة لـ25 غ.');
 
     const total = Math.round(dose * ratio);
-    const ice = mode === 'iced' ? Math.round(total * 0.4) : 0;
+    const icePct = clamp(opts.icePct != null ? +opts.icePct : 40, 20, 60);
+    const ice = mode === 'iced' ? Math.round(total * icePct / 100) : 0;
     const water = total - ice;
 
     // temperature
@@ -177,7 +179,7 @@ Use "" for anything not visible. Do not guess the origin if it is not printed.`;
     if (alt >= 1900 && ri <= 1) temp += 1;
     if (delicate && ri <= 1) temp += 0;
     if (mode === 'iced') temp += 1;
-    temp = clamp(temp, 85, 96);
+    temp = clamp(temp + (+opts.tempAdj || 0), 80, 98);
 
     // grind (xBloom Studio scale)
     let grind = [42, 44, 46, 49, 52][ri];
@@ -186,13 +188,14 @@ Use "" for anything not visible. Do not guess the origin if it is not printed.`;
     if (dose >= 20) grind += 2;
     if (dose <= 13) grind -= 2;
     if (mode === 'iced') grind -= 4;
-    grind = clamp(Math.round(grind), 30, 65);
+    grind = clamp(Math.round(grind + (+opts.grindAdj || 0)), 1, 80);
 
     // pours
     const bloom = Math.round(clamp(dose * (mode === 'iced' ? 2.5 : 3), 30, 75));
     const rest = water - bloom;
-    const nPours = (mode === 'iced' || ri >= 3) ? 2 : 3;
-    const split = nPours === 3 ? [0.4, 0.35, 0.25] : [0.55, 0.45];
+    const nPours = opts.pours ? clamp(+opts.pours, 1, 5) : ((mode === 'iced' || ri >= 3) ? 2 : 3);
+    const SPLITS = { 1: [1], 2: [0.55, 0.45], 3: [0.4, 0.35, 0.25], 4: [0.3, 0.27, 0.23, 0.2], 5: [0.24, 0.22, 0.2, 0.18, 0.16] };
+    const split = SPLITS[nPours];
     const pours = [{ label: 'تفتيح (Bloom)', vol: bloom, temp, pattern: 'spiral', flow: 3.0, pause: funky ? 40 : 35 }];
     let acc = 0;
     split.forEach((f, i) => {
@@ -220,7 +223,7 @@ Use "" for anything not visible. Do not guess the origin if it is not printed.`;
     if (ri >= 3) tips.push('تحميص غامق: إذا طلعت مرّة خشّن الطحنة 2-3 درجات أو نزّل الحرارة درجتين.');
     tips.push('الأرقام نقطة بداية — عدّل الطحنة حسب الطعم.');
 
-    return { mode, roast, dose, ratio, total, water, ice, temp, grind, pours, estTime, beverage, cup, tips };
+    return { mode, roast, icePct, nPours, dose, ratio, total, water, ice, temp, grind, pours, estTime, beverage, cup, tips };
   }
 
   const PATTERN_AR = { center: 'مركزي (Center)', circular: 'دائري (Circular)', spiral: 'حلزوني (Spiral)' };

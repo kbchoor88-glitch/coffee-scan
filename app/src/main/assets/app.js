@@ -12,7 +12,7 @@
 
   const state = {
     view: 'home', stack: [], bean: blankBean(), thumb: '', ocr: '', ai: null,
-    mode: 'hot', cup: 250, strength: 'normal', recipe: null, editingId: null,
+    mode: 'hot', cup: 250, strength: 'normal', recipe: null, editingId: null, adj: {},
   };
   function blankBean() { return { name: '', roaster: '', origin: '', region: '', process: '', variety: '', altitude: '', roast: '', notes: [] }; }
 
@@ -146,7 +146,7 @@
   $('#btnToRecipe').onclick = () => {
     readBean();
     if (!state.bean.roast) toast('ما حددت التحميص — بفترض فاتح-وسط');
-    if (!$('#recipeName').value || !state.editingId) $('#recipeName').value = defaultName();
+    if (!state.editingId) { $('#recipeName').value = defaultName(); state.adj = {}; }
     renderCups(); renderRecipe(); show('recipe');
   };
   function defaultName() {
@@ -165,8 +165,8 @@
     });
   }
   function setSeg(id, v) { $(id).querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === v)); }
-  seg('#segMode', 'mode', () => { state.cup = state.mode === 'iced' ? 300 : 250; renderCups(); renderRecipe(); });
-  seg('#segStrength', 'strength', renderRecipe);
+  seg('#segMode', 'mode', () => { state.cup = state.mode === 'iced' ? 300 : 250; delete state.adj.dose; delete state.adj.ratio; delete state.adj.pours; renderCups(); renderRecipe(); });
+  seg('#segStrength', 'strength', () => { delete state.adj.ratio; renderRecipe(); });
 
   function renderCups() {
     const cups = state.mode === 'iced' ? ICED_CUPS : HOT_CUPS;
@@ -175,19 +175,27 @@
   }
   $('#cupChips').addEventListener('click', e => {
     const c = e.target.closest('.chip'); if (!c) return;
-    state.cup = +c.dataset.c; renderCups(); renderRecipe();
+    state.cup = +c.dataset.c; delete state.adj.dose; renderCups(); renderRecipe();
   });
 
   function renderRecipe() {
-    const r = state.recipe = E.buildRecipe(state.bean, { mode: state.mode, cup: state.cup, strength: state.strength });
+    const r = state.recipe = E.buildRecipe(state.bean, { mode: state.mode, cup: state.cup, strength: state.strength, ...state.adj });
     $('#amounts').innerHTML = `
       <div class="amt"><div class="v">${r.dose}</div><div class="u">غرام</div><div class="l">☕ قهوة</div></div>
       <div class="amt"><div class="v">${r.water}</div><div class="u">مل</div><div class="l">💧 ماي حار</div></div>
       <div class="amt ice ${r.ice ? '' : 'off'}"><div class="v">${r.ice || 0}</div><div class="u">غرام</div><div class="l">🧊 ثلج</div></div>`;
-    $('#params').innerHTML = [
-      ['الطحنة', r.grind], ['الحرارة', r.temp + '°'], ['النسبة', '1:' + r.ratio],
-      ['الجرعة', r.dose + 'g'], ['مجموع الماي', r.water + 'ml'], ['الصبات', r.pours.length],
-    ].map(([l, v]) => `<div class="param"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('');
+    const ch = k => state.adj[k] != null && state.adj[k] !== 0;
+    const items = [
+      ['dose', '☕ القهوة (غ)', r.dose],
+      ['ratio', 'النسبة', '1:' + r.ratio],
+      ['grind', 'الطحنة (1-80)', r.grind],
+      ['temp', 'الحرارة °C', r.temp + '°'],
+      ['pours', 'صبات بعد التفتيح', r.nPours],
+    ];
+    if (r.mode === 'iced') items.splice(2, 0, ['ice', '🧊 الثلج', r.icePct + '%']);
+    const keyOf = { dose: 'dose', ratio: 'ratio', grind: 'grindAdj', temp: 'tempAdj', pours: 'pours', ice: 'icePct' };
+    $('#steppers').innerHTML = items.map(([k, l, v]) => `<div class="stp ${ch(keyOf[k]) ? 'changed' : ''}"><div class="l">${l}</div>
+      <div class="ctl"><button data-k="${k}" data-d="1">+</button><div class="v">${v}</div><button data-k="${k}" data-d="-1">−</button></div></div>`).join('');
     $('#pours').innerHTML = r.pours.map((p, i) => `
       <div class="pour"><div class="i">${i + 1}</div>
         <div><div>${p.label}</div><div class="d">${E.PATTERN_AR[p.pattern]} · ${p.temp}° · ${p.flow} مل/ث${p.pause ? ` · انتظار ${p.pause} ث` : ''}</div></div>
@@ -196,6 +204,21 @@
     $('#est').textContent = `الكوب تقريباً ${r.mode === 'iced' ? r.beverage + ' مل (مع الثلج)' : r.beverage + ' مل'} · الوقت تقريباً ${mm}:${ss}`;
     $('#tips').innerHTML = r.tips.map(t => `<div>• ${esc(t)}</div>`).join('');
   }
+
+  $('#steppers').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-k]'); if (!btn) return;
+    const d = +btn.dataset.d, r = state.recipe, A2 = state.adj;
+    switch (btn.dataset.k) {
+      case 'dose': A2.dose = Math.min(25, Math.max(8, r.dose + d * 0.5)); break;
+      case 'ratio': A2.ratio = Math.min(20, Math.max(10, r.ratio + d * 0.5)); break;
+      case 'grind': A2.grindAdj = (A2.grindAdj || 0) + d; break;
+      case 'temp': A2.tempAdj = (A2.tempAdj || 0) + d; break;
+      case 'pours': A2.pours = Math.min(5, Math.max(1, r.nPours + d)); break;
+      case 'ice': A2.icePct = Math.min(60, Math.max(20, r.icePct + d * 5)); break;
+    }
+    renderRecipe();
+  });
+  $('#btnReset').onclick = () => { state.adj = {}; renderRecipe(); toast('رجعت الأرقام الأصلية'); };
 
   const text = () => E.recipeText(state.bean, state.recipe, $('#recipeName').value.trim());
   $('#btnCopy').onclick = () => { if (A) A.copyText(text()); else { navigator.clipboard?.writeText(text()); toast('انسخت ✓'); } };
@@ -212,7 +235,7 @@
       id: state.editingId || Date.now(), date: new Date().toISOString(),
       name: $('#recipeName').value.trim() || defaultName(),
       bean: { ...state.bean, notes: [...state.bean.notes] }, thumb: state.thumb, ocr: state.ocr.slice(0, 2000),
-      ai: state.ai, mode: state.mode, cup: state.cup, strength: state.strength, recipe: state.recipe,
+      ai: state.ai, mode: state.mode, cup: state.cup, strength: state.strength, adj: { ...state.adj }, recipe: state.recipe,
     };
     const i = list.findIndex(x => x.id === item.id);
     if (i >= 0) list[i] = item; else list.unshift(item);
@@ -244,7 +267,7 @@
     const it = e.target.closest('.item'); if (!it) return;
     const x = LS.get('recipes', []).find(y => String(y.id) === it.dataset.id); if (!x) return;
     state.bean = { ...blankBean(), ...x.bean }; state.thumb = x.thumb || ''; state.ocr = x.ocr || ''; state.ai = x.ai || null;
-    state.mode = x.mode; state.cup = x.cup; state.strength = x.strength || 'normal'; state.editingId = x.id;
+    state.mode = x.mode; state.cup = x.cup; state.strength = x.strength || 'normal'; state.adj = { ...(x.adj || {}) }; state.editingId = x.id;
     setSeg('#segMode', state.mode); setSeg('#segStrength', state.strength);
     $('#recipeName').value = x.name;
     fillBean(); $('#beanStatus').innerHTML = 'وصفة محفوظة — تقدر تعدّل وتحفظ من جديد.';
