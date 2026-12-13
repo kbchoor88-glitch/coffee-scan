@@ -223,7 +223,8 @@ Use "" for anything not visible. Do not guess the origin if it is not printed.`;
     if (ri >= 3) tips.push('تحميص غامق: إذا طلعت مرّة خشّن الطحنة 2-3 درجات أو نزّل الحرارة درجتين.');
     tips.push('الأرقام نقطة بداية — عدّل الطحنة حسب الطعم.');
 
-    return { mode, roast, icePct, nPours, dose, ratio, total, water, ice, temp, grind, pours, estTime, beverage, cup, tips };
+    const rpm = [100, 95, 90, 85, 80][ri];
+    return { mode, roast, icePct, nPours, rpm, dose, ratio, total, water, ice, temp, grind, pours, estTime, beverage, cup, tips };
   }
 
   const PATTERN_AR = { center: 'مركزي (Center)', circular: 'دائري (Circular)', spiral: 'حلزوني (Spiral)' };
@@ -242,6 +243,18 @@ Use "" for anything not visible. Do not guess the origin if it is not printed.`;
     return L.join('\n');
   }
 
-  root.Engine = { parseBag, parseAiJson, buildRecipe, recipeText, AI_PROMPT, NOTES, ar, PATTERN_AR, ORIGINS };
+  const PATTERN_CODE = { center: 1, spiral: 2, circular: 3 };
+  function xbloomPayload(name, r, tableId) {
+    let nm = (name || 'Recipe').trim();
+    if (r.mode === "iced") nm = `${nm} - Ice ${r.ice}g`;
+    return {
+      name: nm.slice(0, 40), dose: r.dose, grind: r.grind, rpm: r.rpm || 90, cupType: 3, color: r.mode === 'iced' ? '#9CC9DE' : '#D4A35F',
+      tableId: tableId || '',
+      pours: r.pours.map((p, i) => ({ name: i === 0 ? 'Bloom' : `Pour ${i + 1}`, volume: p.vol, temperature: p.temp, flowRate: p.flow,
+        pattern: PATTERN_CODE[p.pattern], pausing: p.pause, agitate: false })),
+    };
+  }
+
+  root.Engine = { xbloomPayload, parseBag, parseAiJson, buildRecipe, recipeText, AI_PROMPT, NOTES, ar, PATTERN_AR, ORIGINS };
   if (typeof module !== 'undefined') module.exports = root.Engine;
 })(typeof window !== 'undefined' ? window : globalThis);

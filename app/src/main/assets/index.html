@@ -98,19 +98,30 @@
     <div class="tips" id="tips"></div>
 
     <label class="namefield">اسم الوصفة<input id="recipeName"></label>
+    <button class="btn gold big full" id="btnXbSave">☁️ احفظ في حساب xBloom</button>
     <div class="row2">
-      <button class="btn gold big" id="btnSave">💾 احفظ الوصفة</button>
+      <button class="btn ghost big" id="btnSave">💾 احفظ هني</button>
       <button class="btn dark big" id="btnXbloom">☕ افتح xBloom</button>
     </div>
     <div class="row2">
       <button class="btn ghost" id="btnCopy">📋 نسخ</button>
       <button class="btn ghost" id="btnShare">↗︎ مشاركة</button>
     </div>
-    <p class="fine">زر xBloom يفتح التطبيق، وبعدها سوّ وصفة جديدة وحط نفس الأرقام (الوصفة منسوخة عندك).</p>
+    <p class="fine" id="xbHint">"احفظ في حساب xBloom" يرسل الوصفة لحسابك وتطلع في تطبيق xBloom على طول. أول مرة سجّل دخول من ⚙︎ الإعدادات.</p>
   </section>
 
   <!-- SETTINGS -->
   <section id="settings" class="view">
+    <div class="card" id="xbCard">
+      <div class="card-h">حساب xBloom <span class="hint" id="xbState">غير مسجّل</span></div>
+      <p class="fine">سجّل دخول بنفس إيميل وباسوورد تطبيق xBloom، وأي وصفة تحفظها تطلع لك في تطبيق xBloom وعلى المكينة.</p>
+      <div id="xbLoginForm">
+        <label>الإيميل<input id="xb_email" type="email" dir="ltr" autocomplete="username"></label>
+        <label>الباسوورد<input id="xb_pass" type="password" dir="ltr" autocomplete="current-password"></label>
+        <button class="btn gold full" id="btnXbLogin">تسجيل الدخول</button>
+      </div>
+      <button class="btn ghost full" id="btnXbLogout" hidden>تسجيل الخروج</button>
+    </div>
     <div class="card">
       <div class="card-h">قراءة ذكية بالذكاء الاصطناعي <span class="hint">اختياري</span></div>
       <p class="fine">بدونها التطبيق يقرا النص الإنجليزي من الكيس ويطلع الوصفة. مع مفتاح AI يقرا العربي والتصاميم الصعبة بدقة أعلى.</p>

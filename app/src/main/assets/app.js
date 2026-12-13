@@ -238,7 +238,7 @@
       ai: state.ai, mode: state.mode, cup: state.cup, strength: state.strength, adj: { ...state.adj }, recipe: state.recipe,
     };
     const i = list.findIndex(x => x.id === item.id);
-    if (i >= 0) list[i] = item; else list.unshift(item);
+    if (i >= 0) { item.xbId = list[i].xbId; list[i] = item; } else list.unshift(item);
     LS.set('recipes', list);
     state.editingId = item.id;
     toast('انحفظت الوصفة ✓');
@@ -252,7 +252,7 @@
       const o = x.bean.origin ? (E.ar.origin[x.bean.origin] || x.bean.origin) : '';
       return `<div class="item" data-id="${x.id}">
         ${x.thumb ? `<img src="${x.thumb}" alt="">` : '<div class="ph">☕</div>'}
-        <div class="t"><div class="n">${esc(x.name)}<span class="tag ${x.mode}">${x.mode === 'iced' ? 'بارد' : 'حار'}</span></div>
+        <div class="t"><div class="n">${esc(x.name)}<span class="tag ${x.mode}">${x.mode === 'iced' ? 'بارد' : 'حار'}</span>${x.xbId ? '<span class="tag hot" style="background:rgba(212,163,95,.18);color:var(--gold2)">☁️ xBloom</span>' : ''}</div>
         <div class="m">${[o, r.dose && r.dose + 'g', r.grind && 'طحنة ' + r.grind, r.temp && r.temp + '°'].filter(Boolean).join(' · ')}</div></div>
         <button class="del" data-del="${x.id}" aria-label="حذف">✕</button></div>`;
     }).join('');
@@ -274,11 +274,54 @@
     renderCups(); renderRecipe(); show('recipe');
   });
 
+  // ---------- xBloom account ----------
+  function xbStatus() { try { return A ? JSON.parse(A.xbStatus()) : { signedIn: false }; } catch (e) { return { signedIn: false }; } }
+  function renderXb() {
+    const st = xbStatus();
+    $('#xbState').textContent = st.signedIn ? '✓ ' + st.email : 'غير مسجّل';
+    $('#xbLoginForm').hidden = st.signedIn; $('#btnXbLogout').hidden = !st.signedIn;
+  }
+  $('#btnXbLogin').onclick = () => {
+    const e = $('#xb_email').value.trim(), p = $('#xb_pass').value;
+    if (!e || !p) { toast('حط الإيميل والباسوورد'); return; }
+    if (!A) { toast('يشتغل بالجوال بس'); return; }
+    loading(true, 'جاري تسجيل الدخول…'); A.xbLogin(e, p);
+  };
+  window.onXbLogin = r => {
+    loading(false); $('#xb_pass').value = '';
+    if (r.ok) { toast('تم تسجيل الدخول ✓'); renderXb(); if (pendingXbSave) { pendingXbSave = false; show('recipe'); doXbSave(); } }
+    else toast(r.err || 'ما قدرت أسجّل دخول');
+  };
+  $('#btnXbLogout').onclick = () => { if (A) A.xbLogout(); renderXb(); toast('طلعت من الحساب'); };
+
+  let pendingXbSave = false;
+  function doXbSave() {
+    $('#btnSave').click(); // keep a local copy too, and get its id
+    const item = LS.get('recipes', []).find(x => x.id === state.editingId);
+    const payload = E.xbloomPayload($('#recipeName').value || defaultName(), state.recipe, item && item.xbId);
+    loading(true, 'أرسل الوصفة لحساب xBloom…');
+    A.xbSave(JSON.stringify(payload), String(state.editingId));
+  }
+  $('#btnXbSave').onclick = () => {
+    if (!A) { toast('يشتغل بالجوال بس'); return; }
+    if (!xbStatus().signedIn) { pendingXbSave = true; loadSettings(); show('settings'); toast('سجّل دخول حساب xBloom أول'); return; }
+    doXbSave();
+  };
+  window.onXbSaved = r => {
+    loading(false);
+    if (!r.ok) { toast(r.err || 'ما انحفظت'); return; }
+    const list = LS.get('recipes', []);
+    const it = list.find(x => String(x.id) === r.localId);
+    if (it && r.tableId) { it.xbId = r.tableId; LS.set('recipes', list); }
+    toast('انحفظت في حساب xBloom ✓');
+  };
+
   // ---------- settings ----------
   function settings() { return LS.get('settings', { provider: 'none', key: '', model: '' }); }
   function loadSettings() {
     const s = settings();
     $('#s_provider').value = s.provider; $('#s_key').value = s.key; $('#s_model').value = s.model || DEFAULT_MODEL[s.provider];
+    renderXb();
   }
   $('#s_provider').onchange = () => { $('#s_model').value = DEFAULT_MODEL[$('#s_provider').value]; };
   $('#btnSaveSettings').onclick = () => {

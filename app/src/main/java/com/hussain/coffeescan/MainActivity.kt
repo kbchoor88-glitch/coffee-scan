@@ -40,6 +40,7 @@ class MainActivity : ComponentActivity() {
     private var photoUri: Uri? = null
     /** Last photo, sized for AI analysis (base64 JPEG). Kept native-side to avoid huge JS strings. */
     @Volatile private var lastImageB64: String? = null
+    private val xb by lazy { XbloomCloud(this) }
 
     private val takePicture = registerForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
         val u = photoUri
@@ -239,6 +240,33 @@ class MainActivity : ComponentActivity() {
         fun shareText(text: String) = runOnUiThread {
             val i = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
             startActivity(Intent.createChooser(i, "مشاركة الوصفة"))
+        }
+
+        @JavascriptInterface
+        fun xbStatus(): String = xb.status().toString()
+
+        @JavascriptInterface
+        fun xbLogout() = xb.logout()
+
+        @JavascriptInterface
+        fun xbLogin(email: String, pass: String) {
+            thread {
+                val res = JSONObject()
+                try { xb.login(email.trim(), pass); res.put("ok", true) }
+                catch (e: Exception) { res.put("ok", false).put("err", e.message ?: "ما في إنترنت") }
+                res.put("status", xb.status())
+                js("onXbLogin($res)")
+            }
+        }
+
+        @JavascriptInterface
+        fun xbSave(recipeJson: String, localId: String) {
+            thread {
+                val res = JSONObject().put("localId", localId)
+                try { res.put("ok", true).put("tableId", xb.saveRecipe(JSONObject(recipeJson))) }
+                catch (e: Exception) { res.put("ok", false).put("err", e.message ?: "ما في إنترنت") }
+                js("onXbSaved($res)")
+            }
         }
 
         @JavascriptInterface
