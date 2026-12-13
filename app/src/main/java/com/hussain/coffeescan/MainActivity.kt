@@ -265,6 +265,7 @@ class MainActivity : ComponentActivity() {
                 val res = JSONObject().put("localId", localId)
                 try { res.put("ok", true).put("tableId", xb.saveRecipe(JSONObject(recipeJson))) }
                 catch (e: Exception) { res.put("ok", false).put("err", e.message ?: "ما في إنترنت") }
+                res.put("debug", "error: ${res.optString("err")}\n${xb.lastError}\n\nsent:\n${xb.lastBody}\n\nreply:\n${xb.lastResp}")
                 js("onXbSaved($res)")
             }
         }

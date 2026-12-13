@@ -309,7 +309,10 @@
   };
   window.onXbSaved = r => {
     loading(false);
-    if (!r.ok) { toast(r.err || 'ما انحفظت'); return; }
+    if (!r.ok) {
+      if (confirm('ما انحفظت في xBloom:\n' + (r.err || '') + '\n\nتبي تنسخ التفاصيل عشان ترسلها؟')) { A.copyText(r.debug || r.err || ''); }
+      return;
+    }
     const list = LS.get('recipes', []);
     const it = list.find(x => String(x.id) === r.localId);
     if (it && r.tableId) { it.xbId = r.tableId; LS.set('recipes', list); }

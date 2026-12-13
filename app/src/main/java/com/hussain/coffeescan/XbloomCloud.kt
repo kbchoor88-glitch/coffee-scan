@@ -149,6 +149,31 @@ class XbloomCloud(ctx: Context) {
         val dose = r.getDouble("dose")
         val tableId = r.optString("tableId", "")
         val create = tableId.isEmpty()
+        if (!create) {
+            // Updating can be refused (e.g. the pour list changed); then save it as a new recipe
+            // and remove the old copy so the account doesn't end up with two.
+            try { return send(r, pd, dose, water, tableId) } catch (e: XbError) {
+                lastError = "update: ${e.message}"
+            }
+            val id = send(r, pd, dose, water, "")
+            try { delete(tableId) } catch (_: Exception) {}
+            return id
+        }
+        return send(r, pd, dose, water, "")
+    }
+
+    var lastError = ""
+    var lastBody = ""
+    var lastResp = ""
+
+    fun delete(tableId: String) {
+        withRelogin {
+            check(postEncrypted("tuRecipeDelete.tuhtml", envelope(true).put("tableId", tableId).toString()))
+        }
+    }
+
+    private fun send(r: JSONObject, pd: JSONArray, dose: Double, water: Double, tableId: String): String {
+        val create = tableId.isEmpty()
         return withRelogin {
             val body = envelope(true)
             if (!create) body.put("tableId", tableId)
@@ -168,7 +193,10 @@ class XbloomCloud(ctx: Context) {
                 .put("createTimeStamp", System.currentTimeMillis())
                 .put("isShortcuts", 2)
                 .put("pourDataJSONStr", pd.toString())
-            val d = check(postEncrypted(if (create) "tuRecipeAdd.tuhtml" else "tuRecipeUpdate.tuhtml", body.toString()))
+            lastBody = JSONObject(body.toString()).apply { remove("token"); remove("memberId") }.toString()
+            val resp = postEncrypted(if (create) "tuRecipeAdd.tuhtml" else "tuRecipeUpdate.tuhtml", body.toString())
+            lastResp = resp
+            val d = check(resp)
             if (create) d.opt("tableId")?.toString() ?: "" else tableId
         }
     }

@@ -170,7 +170,7 @@ Use "" for anything not visible. Do not guess the origin if it is not printed.`;
 
     const total = Math.round(dose * ratio);
     const icePct = clamp(opts.icePct != null ? +opts.icePct : 40, 20, 60);
-    const ice = mode === 'iced' ? Math.round(total * icePct / 100) : 0;
+    const ice = mode === 'iced' ? Math.max(0, Math.min(Math.round(total * icePct / 100), total - Math.ceil(dose * 7))) : 0;
     const water = total - ice;
 
     // temperature
@@ -214,7 +214,11 @@ Use "" for anything not visible. Do not guess the origin if it is not printed.`;
     // xBloom's rules (from xbloom-py's validator): ratio 1:N on a 0.5 grid, integer pour
     // volumes 0-240 ml, and Σ pours = dose × N (±0.5 ml). Snap N and put the difference on the last pour.
     const sumW = pours.reduce((t, p) => t + p.vol, 0);
-    const xbRatio = clamp(Math.round(sumW / dose * 2) / 2, 5, 25);
+    // Prefer a ratio where dose × ratio is a whole number, so the pours can match it exactly.
+    const want = sumW / dose;
+    const grid = []; for (let g = 5; g <= 25; g += 0.5) grid.push(g);
+    grid.sort((x, y) => Math.abs(x - want) - Math.abs(y - want));
+    const xbRatio = grid.find(g => Math.abs(dose * g - Math.round(dose * g)) < 1e-9 && Math.abs(g - want) <= 1) ?? grid.find(g => Math.abs(dose * g - Math.round(dose * g)) < 1e-9) ?? grid[0];
     const target = Math.round(dose * xbRatio);
     pours[pours.length - 1].vol += target - sumW;
     pours.forEach(p => { p.vol = clamp(Math.round(p.vol), 1, 240); p.pause = clamp(Math.round(p.pause), 0, 59); });
