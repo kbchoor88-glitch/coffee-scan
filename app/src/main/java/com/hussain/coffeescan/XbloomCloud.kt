@@ -154,7 +154,7 @@ class XbloomCloud(ctx: Context) {
             if (!create) body.put("tableId", tableId)
             body.put("theName", r.getString("name").trim().take(40))
                 .put("dose", dose)
-                .put("grandWater", Math.round(water / dose * 10) / 10.0)
+                .put("grandWater", r.optDouble("grandWater", Math.round(water / dose * 10) / 10.0))
                 .put("grinderSize", r.getInt("grind").toDouble())
                 .put("rpm", r.optInt("rpm", 90))
                 .put("cupType", r.optInt("cupType", 3))

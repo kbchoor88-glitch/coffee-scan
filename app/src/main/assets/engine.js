@@ -165,7 +165,7 @@ Use "" for anything not visible. Do not guess the origin if it is not printed.`;
     // dose from desired cup size, unless fixed
     const cup = opts.cup || (mode === 'iced' ? 300 : 250);
     let dose = opts.dose ? +opts.dose : cup / (ratio - 2);
-    dose = clamp(r05(dose), 10, 25);
+    dose = clamp(opts.dose ? r05(dose) : Math.round(dose), 10, 25);
     if (!opts.dose && cup / (ratio - 2) > 25) tips.push('الكوب كبير على أقصى جرعة للمكينة (25 غ)، فخففت الجرعة لـ25 غ.');
 
     const total = Math.round(dose * ratio);
@@ -211,6 +211,18 @@ Use "" for anything not visible. Do not guess the origin if it is not printed.`;
       });
     });
 
+    // xBloom checks that the pours add up to dose × ratio exactly: pick a 1-decimal ratio
+    // that gives a whole number of ml, and put the difference on the last pour.
+    const sumW = pours.reduce((t, p) => t + p.vol, 0);
+    const g0 = Math.round(sumW / dose * 10) / 10;
+    let xbRatio = g0, target = Math.round(dose * g0 * 100) / 100;
+    for (let k = 0; k <= 3; k++) {
+      const hit = [g0 + k * 0.1, g0 - k * 0.1].map(g => Math.round(g * 10) / 10).find(g => Math.abs(dose * g - Math.round(dose * g)) < 1e-6);
+      if (hit) { xbRatio = hit; target = Math.round(dose * hit); break; }
+    }
+    pours[pours.length - 1].vol = Math.round((pours[pours.length - 1].vol + target - sumW) * 100) / 100;
+    const waterFinal = Math.round(pours.reduce((t, p) => t + p.vol, 0) * 100) / 100;
+
     const estTime = Math.round(pours.reduce((s, p) => s + p.vol / p.flow + p.pause, 0) + 30);
     const beverage = Math.round(total - dose * 2);
 
@@ -224,7 +236,7 @@ Use "" for anything not visible. Do not guess the origin if it is not printed.`;
     tips.push('الأرقام نقطة بداية — عدّل الطحنة حسب الطعم.');
 
     const rpm = [100, 95, 90, 85, 80][ri];
-    return { mode, roast, icePct, nPours, rpm, dose, ratio, total, water, ice, temp, grind, pours, estTime, beverage, cup, tips };
+    return { mode, roast, icePct, nPours, rpm, xbRatio, dose, ratio, total, water: waterFinal, ice, temp, grind, pours, estTime, beverage, cup, tips };
   }
 
   const PATTERN_AR = { center: 'مركزي (Center)', circular: 'دائري (Circular)', spiral: 'حلزوني (Spiral)' };
@@ -248,7 +260,7 @@ Use "" for anything not visible. Do not guess the origin if it is not printed.`;
     let nm = (name || 'Recipe').trim();
     if (r.mode === "iced") nm = `${nm} - Ice ${r.ice}g`;
     return {
-      name: nm.slice(0, 40), dose: r.dose, grind: r.grind, rpm: r.rpm || 90, cupType: 3, color: r.mode === 'iced' ? '#9CC9DE' : '#D4A35F',
+      name: nm.slice(0, 40), dose: r.dose, grandWater: r.xbRatio, grind: r.grind, rpm: r.rpm || 90, cupType: 3, color: r.mode === 'iced' ? '#9CC9DE' : '#D4A35F',
       tableId: tableId || '',
       pours: r.pours.map((p, i) => ({ name: i === 0 ? 'Bloom' : `Pour ${i + 1}`, volume: p.vol, temperature: p.temp, flowRate: p.flow,
         pattern: PATTERN_CODE[p.pattern], pausing: p.pause, agitate: false })),
