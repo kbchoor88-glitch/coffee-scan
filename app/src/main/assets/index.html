@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>حبتين بن · xBloom</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn" id="btnBack" aria-label="رجوع" hidden>→</button>
+  <div class="brand">
+    <div class="logo"><svg viewBox="0 0 64 64"><ellipse cx="25" cy="34" rx="12" ry="17" transform="rotate(-20 25 34)"/><ellipse cx="41" cy="30" rx="12" ry="17" transform="rotate(20 41 30)"/><path d="M22 20c6 8 0 20 7 28M44 14c-6 8 1 20-6 30" class="cut"/></svg></div>
+    <div><div class="b1">حبتين بن</div><div class="b2">مساعد وصفات xBloom</div></div>
+  </div>
+  <button class="icon-btn" id="btnSettings" aria-label="الإعدادات">⚙︎</button>
+</header>
+
+<main>
+  <!-- HOME -->
+  <section id="home" class="view active">
+    <div class="hero">
+      <h1>صوّر كيس القهوة</h1>
+      <p>أقرا لك المعلومات المكتوبة عليه وأطلع لك وصفة مرتبة لمكينة xBloom — حار أو بارد.</p>
+      <div class="row2">
+        <button class="btn gold big" id="btnCamera">📷 صوّر الكيس</button>
+        <button class="btn ghost big" id="btnGallery">🖼️ من الصور</button>
+      </div>
+      <button class="btn link" id="btnManual">أو دخّل المعلومات بنفسك</button>
+    </div>
+    <h2 class="sec">وصفاتي المحفوظة</h2>
+    <div id="savedList" class="saved"></div>
+  </section>
+
+  <!-- BEAN -->
+  <section id="bean" class="view">
+    <div class="photo-row">
+      <img id="beanThumb" alt="">
+      <div class="status" id="beanStatus"></div>
+    </div>
+    <div id="aiSummary" class="summary" hidden></div>
+    <div class="card">
+      <div class="card-h">محتوى الكيس <span class="hint">صحّح أي شي غلط</span></div>
+      <label>اسم القهوة<input id="f_name" placeholder="مثال: Guji Hambela"></label>
+      <label>المحمصة<input id="f_roaster" placeholder="اسم المحمصة"></label>
+      <div class="grid2">
+        <label>البلد<select id="f_origin"></select></label>
+        <label>المنطقة / المزرعة<input id="f_region"></label>
+      </div>
+      <div class="grid2">
+        <label>المعالجة<select id="f_process">
+          <option value="">غير معروف</option><option value="washed">مغسولة</option><option value="natural">طبيعية (مجففة)</option>
+          <option value="honey">عسلية</option><option value="anaerobic">لاهوائية / تخمير</option><option value="other">أخرى</option></select></label>
+        <label>التحميص<select id="f_roast">
+          <option value="">غير معروف</option><option value="light">فاتح</option><option value="medium-light">فاتح-وسط</option>
+          <option value="medium">وسط</option><option value="medium-dark">وسط-غامق</option><option value="dark">غامق</option></select></label>
+      </div>
+      <div class="grid2">
+        <label>السلالة<input id="f_variety"></label>
+        <label>الارتفاع (م)<input id="f_altitude" inputmode="numeric" placeholder="1800-2000"></label>
+      </div>
+      <label>النكهات<input id="f_notes" placeholder="blueberry, jasmine, chocolate"></label>
+      <div id="notesChips" class="chips"></div>
+      <div id="bagRecipe" class="bagrec" hidden></div>
+    </div>
+    <button class="btn gold big full" id="btnToRecipe">اطلع الوصفة ←</button>
+    <details class="ocr"><summary>النص اللي انقرا من الصورة</summary><pre id="ocrText"></pre></details>
+  </section>
+
+  <!-- RECIPE -->
+  <section id="recipe" class="view">
+    <div class="seg" id="segMode">
+      <button data-v="hot" class="on">🔥 حار</button>
+      <button data-v="iced">🧊 بارد</button>
+    </div>
+
+    <div class="card">
+      <div class="card-h">حجم الكوب</div>
+      <div class="chips pick" id="cupChips"></div>
+      <div class="card-h mt">القوة</div>
+      <div class="seg small" id="segStrength">
+        <button data-v="light">خفيفة</button><button data-v="normal" class="on">عادية</button><button data-v="strong">قوية</button>
+      </div>
+    </div>
+
+    <div class="amounts" id="amounts"></div>
+
+    <div class="card">
+      <div class="card-h">إعدادات xBloom</div>
+      <div class="params" id="params"></div>
+      <div class="card-h mt">الصبات (Pours)</div>
+      <div id="pours"></div>
+      <div class="est" id="est"></div>
+    </div>
+
+    <div class="tips" id="tips"></div>
+
+    <label class="namefield">اسم الوصفة<input id="recipeName"></label>
+    <div class="row2">
+      <button class="btn gold big" id="btnSave">💾 احفظ الوصفة</button>
+      <button class="btn dark big" id="btnXbloom">☕ افتح xBloom</button>
+    </div>
+    <div class="row2">
+      <button class="btn ghost" id="btnCopy">📋 نسخ</button>
+      <button class="btn ghost" id="btnShare">↗︎ مشاركة</button>
+    </div>
+    <p class="fine">زر xBloom يفتح التطبيق، وبعدها سوّ وصفة جديدة وحط نفس الأرقام (الوصفة منسوخة عندك).</p>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="settings" class="view">
+    <div class="card">
+      <div class="card-h">قراءة ذكية بالذكاء الاصطناعي <span class="hint">اختياري</span></div>
+      <p class="fine">بدونها التطبيق يقرا النص الإنجليزي من الكيس ويطلع الوصفة. مع مفتاح AI يقرا العربي والتصاميم الصعبة بدقة أعلى.</p>
+      <label>المزوّد<select id="s_provider">
+        <option value="none">بدون (قراءة محلية فقط)</option>
+        <option value="claude">Claude (Anthropic)</option>
+        <option value="gemini">Gemini (Google)</option>
+      </select></label>
+      <label>مفتاح API<input id="s_key" type="password" autocomplete="off" placeholder="sk-ant-... أو AIza..."></label>
+      <label>الموديل<input id="s_model" dir="ltr"></label>
+      <button class="btn gold full" id="btnSaveSettings">حفظ</button>
+    </div>
+    <div class="card">
+      <div class="card-h">النسخ الاحتياطي</div>
+      <div class="row2">
+        <button class="btn ghost" id="btnExport">تصدير الوصفات</button>
+        <button class="btn ghost" id="btnImport">استيراد</button>
+      </div>
+    </div>
+    <p class="fine center">حبتين بن · Two Beans H &amp; Z</p>
+  </section>
+</main>
+
+<div id="loading" class="loading" hidden><div class="spin"></div><div id="loadingText">جاري القراءة…</div></div>
+<div id="toast" class="toast" hidden></div>
+
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
