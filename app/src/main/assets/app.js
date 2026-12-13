@@ -246,7 +246,7 @@
 
   function renderSaved() {
     const list = LS.get('recipes', []);
-    if (!list.length) { $('#savedList').innerHTML = '<div class="empty">ما في وصفات محفوظة للحين ☕</div>'; return; }
+    if (!list.length) { $('#savedList').innerHTML = '<div class="empty"><img src="relax.jpg" alt="">ما في وصفات محفوظة للحين</div>'; return; }
     $('#savedList').innerHTML = list.map(x => {
       const r = x.recipe || {};
       const o = x.bean.origin ? (E.ar.origin[x.bean.origin] || x.bean.origin) : '';
@@ -307,4 +307,5 @@
   }
 
   show('home', false);
+  setTimeout(() => { const sp = $('#splash'); sp.classList.add('out'); setTimeout(() => sp.remove(), 600); }, 1400);
 })();
