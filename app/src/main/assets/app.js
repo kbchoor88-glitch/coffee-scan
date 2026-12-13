@@ -310,7 +310,12 @@
   window.onXbSaved = r => {
     loading(false);
     if (!r.ok) {
-      if (confirm('ما انحفظت في xBloom:\n' + (r.err || '') + '\n\nتبي تنسخ التفاصيل عشان ترسلها؟')) { A.copyText(r.debug || r.err || ''); }
+      const e = r.err || '';
+      let msg = 'ما انحفظت في xBloom';
+      if (/إنترنت|network|resolve|timeout|Unable/i.test(e)) msg = 'ما في إنترنت — جرّب مرة ثانية';
+      else if (/password|غلط|الإيميل/i.test(e)) msg = 'الإيميل أو الباسوورد غلط — سجّل دخول من جديد من الإعدادات';
+      else if (e) msg += ':\n' + e;
+      if (confirm(msg + '\n\nتبي تنسخ تفاصيل المشكلة عشان ترسلها لصاحب التطبيق؟')) A.copyText(r.debug || e);
       return;
     }
     const list = LS.get('recipes', []);
@@ -353,5 +358,8 @@
   }
 
   show('home', false);
+  window.onUpdate = u => { state.updateUrl = u.url; $('#updateBar').hidden = false; };
+  $('#btnUpdate').onclick = () => { if (A && state.updateUrl) A.openUrl(state.updateUrl); };
+  if (A) { try { $('#appVer').textContent = A.appVersion(); } catch (e) {} setTimeout(() => { try { A.checkUpdate(); } catch (e) {} }, 1500); }
   setTimeout(() => { const sp = $('#splash'); sp.classList.add('out'); setTimeout(() => sp.remove(), 600); }, 1400);
 })();

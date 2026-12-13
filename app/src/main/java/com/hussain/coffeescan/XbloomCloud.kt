@@ -95,6 +95,8 @@ class XbloomCloud(ctx: Context) {
             val s = d.optString(k)
             if (s.isNotEmpty()) { msg = s; break }
         }
+        if (expired) msg = "انتهت جلسة الدخول"
+        else if (msg.contains("pouring", true) || msg.contains("abnormal", true)) msg = "xBloom ما قبل أرقام الصبات ($msg)"
         throw XbError(msg, expired)
     }
 
@@ -128,7 +130,57 @@ class XbloomCloud(ctx: Context) {
      * r: {name, dose, grind, rpm, cupType, color, tableId?, pours:[{name, volume, temperature, flowRate, pattern, pausing, agitate}]}
      * Returns the recipe's tableId in the account.
      */
-    fun saveRecipe(r: JSONObject): String {
+    /**
+     * Last-line guard: bring any recipe inside xBloom's rules so the server never calls it "abnormal".
+     * dose 5-25 (0.5 steps) · ratio 1:5-25 (0.5 steps) · rpm 60-120 (10s) · grind 1-80 · 1-9 pours ·
+     * pour volume whole ml 1-240 · temp 20-98 · flow 3.0-3.5 · pause 0-59 s · Σ volumes = dose × ratio exactly.
+     */
+    fun normalize(r: JSONObject): JSONObject {
+        fun clampD(x: Double, a: Double, b: Double) = maxOf(a, minOf(b, x))
+        val dose = clampD(Math.round(r.optDouble("dose", 15.0) * 2) / 2.0, 5.0, 25.0)
+        r.put("dose", dose)
+        r.put("rpm", (clampD(Math.round(r.optDouble("rpm", 90.0) / 10.0) * 10.0, 60.0, 120.0)).toInt())
+        r.put("grind", clampD(Math.round(r.optDouble("grind", 45.0)).toDouble(), 1.0, 80.0).toInt())
+        val src = r.optJSONArray("pours") ?: JSONArray()
+        val pours = ArrayList<JSONObject>()
+        for (i in 0 until minOf(9, src.length())) {
+            val p = src.getJSONObject(i)
+            p.put("volume", clampD(Math.round(p.optDouble("volume", 50.0)).toDouble(), 1.0, 240.0).toInt())
+            p.put("temperature", clampD(Math.round(p.optDouble("temperature", 92.0)).toDouble(), 20.0, 98.0).toInt())
+            p.put("flowRate", clampD(Math.round(p.optDouble("flowRate", 3.0) * 10) / 10.0, 3.0, 3.5))
+            p.put("pausing", clampD(Math.round(p.optDouble("pausing", 0.0)).toDouble(), 0.0, 59.0).toInt())
+            p.put("pattern", p.optInt("pattern", 2).let { if (it in 1..3) it else 2 })
+            pours.add(p)
+        }
+        if (pours.isEmpty()) pours.add(JSONObject().put("volume", (dose * 16).toInt()).put("temperature", 92)
+            .put("flowRate", 3.0).put("pausing", 0).put("pattern", 2))
+        val sum = pours.sumOf { it.getInt("volume") }.toDouble()
+        // ratio on the 0.5 grid, preferring one where dose × ratio is a whole number
+        val want = sum / dose
+        val grid = (10..50).map { it / 2.0 }.sortedBy { Math.abs(it - want) }
+        val ratio = grid.firstOrNull { val t = dose * it; t == Math.floor(t) && Math.abs(it - want) <= 1.0 }
+            ?: grid.firstOrNull { val t = dose * it; t == Math.floor(t) } ?: 16.0
+        var diff = Math.round(dose * ratio).toInt() - sum.toInt()
+        // spread the difference from the last pour backwards, keeping each pour inside 1-240 ml
+        for (i in pours.indices.reversed()) {
+            if (diff == 0) break
+            val v = pours[i].getInt("volume")
+            val nv = maxOf(1, minOf(240, v + diff))
+            diff -= (nv - v)
+            pours[i].put("volume", nv)
+        }
+        // still off (only if every pour is at 240): add pours
+        while (diff > 0 && pours.size < 9) {
+            val add = minOf(240, diff); diff -= add
+            pours.add(JSONObject(pours.last().toString()).put("volume", add).put("pausing", 0))
+        }
+        r.put("grandWater", ratio)
+        r.put("pours", JSONArray(pours))
+        return r
+    }
+
+    fun saveRecipe(raw: JSONObject): String {
+        val r = normalize(raw)
         if (!signedIn) throw XbError("سجّل دخول حساب xBloom من الإعدادات أول")
         val pours = r.getJSONArray("pours")
         var water = 0.0

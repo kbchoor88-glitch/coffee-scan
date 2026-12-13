@@ -128,3 +128,7 @@ input:focus, select:focus { border-color: var(--gold); }
 .splash { position: fixed; inset: 0; z-index: 50; background: #151110; display: grid; place-items: center; transition: opacity .5s ease; }
 .splash img { width: 78%; max-width: 360px; }
 .splash.out { opacity: 0; pointer-events: none; }
+
+.update { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #241c10; border: 1px solid #4a3818;
+  color: var(--gold2); border-radius: 14px; padding: 10px 12px; margin-bottom: 12px; font-weight: 700; }
+.update .btn { padding: 8px 16px; }

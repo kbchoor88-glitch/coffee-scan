@@ -243,6 +243,34 @@ class MainActivity : ComponentActivity() {
         }
 
         @JavascriptInterface
+        fun appVersion(): String = BuildConfig.VERSION_NAME
+
+        @JavascriptInterface
+        fun openUrl(url: String) = runOnUiThread {
+            try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (_: Exception) {}
+        }
+
+        /** Looks for a newer GitHub release; calls JS onUpdate({tag,url}) if there is one. */
+        @JavascriptInterface
+        fun checkUpdate() {
+            thread {
+                try {
+                    val c = URL("https://api.github.com/repos/kbchoor88-glitch/coffee-scan/releases/latest").openConnection() as HttpURLConnection
+                    c.connectTimeout = 10000; c.readTimeout = 10000
+                    c.setRequestProperty("Accept", "application/vnd.github+json")
+                    if (c.responseCode != 200) return@thread
+                    val j = JSONObject(c.inputStream.bufferedReader().readText())
+                    val tag = j.optString("tag_name")
+                    val latest = tag.removePrefix("build-").toIntOrNull() ?: return@thread
+                    if (latest > BuildConfig.VERSION_CODE) {
+                        val url = "https://github.com/kbchoor88-glitch/coffee-scan/releases/latest/download/CoffeeScan.apk"
+                        js("onUpdate(${JSONObject().put("tag", tag).put("url", url)})")
+                    }
+                } catch (_: Exception) {}
+            }
+        }
+
+        @JavascriptInterface
         fun xbStatus(): String = xb.status().toString()
 
         @JavascriptInterface

@@ -3,14 +3,15 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 android {
+    buildFeatures { buildConfig = true }
     namespace = "com.hussain.coffeescan"
     compileSdk = 35
     defaultConfig {
         applicationId = "com.hussain.coffeescan"
         minSdk = 26
         targetSdk = 35
-        versionCode = 6
-        versionName = "1.4"
+        versionCode = (project.findProperty("buildNumber") as String?)?.toInt() ?: 1
+        versionName = "build-" + ((project.findProperty("buildNumber") as String?) ?: "dev")
     }
     signingConfigs {
         getByName("debug") {
