@@ -202,13 +202,10 @@ class XbloomCloud(ctx: Context) {
         val tableId = r.optString("tableId", "")
         val create = tableId.isEmpty()
         if (!create) {
-            // Updating can be refused (e.g. the pour list changed); then save it as a new recipe
-            // and remove the old copy so the account doesn't end up with two.
-            try { return send(r, pd, dose, water, tableId) } catch (e: XbError) {
-                lastError = "update: ${e.message}"
-            }
+            // xBloom's update call doesn't reliably change a recipe, so an edit is saved as a fresh
+            // recipe and the old copy is removed. New one first, so nothing is lost if anything fails.
             val id = send(r, pd, dose, water, "")
-            try { delete(tableId) } catch (_: Exception) {}
+            try { delete(tableId) } catch (e: Exception) { lastError = "delete old: ${e.message}" }
             return id
         }
         return send(r, pd, dose, water, "")
