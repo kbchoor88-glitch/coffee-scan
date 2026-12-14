@@ -8,7 +8,7 @@
   };
   const DEFAULT_MODEL = { claude: 'claude-sonnet-5-5', gemini: 'gemini-flash-latest', none: '' };
   const HOT_CUPS = [150, 200, 250, 300, 350];
-  const ICED_CUPS = [250, 300, 350, 400];
+  const ICED_CUPS = [150, 200, 250, 300, 350, 400];
 
   const state = {
     view: 'home', stack: [], bean: blankBean(), thumb: '', ocr: '', ai: null,
