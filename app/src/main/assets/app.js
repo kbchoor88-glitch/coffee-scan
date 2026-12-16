@@ -41,6 +41,7 @@
     const el = $('#toast'); el.textContent = t; el.hidden = false;
     clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 2200);
   }
+  window.__toast = toast;
   function loading(on, text) { $('#loading').hidden = !on; if (text) $('#loadingText').textContent = text; }
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const noteAr = n => E.NOTES[n] ? `${E.NOTES[n]}` : n;

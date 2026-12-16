@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>حبتين بن · xBloom</title>
+<link rel="stylesheet" href="style.css">
+<meta name="theme-color" content="#151110">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="حبتين بن">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  .top { padding-top: max(10px, env(safe-area-inset-top)); }
+  main { padding-bottom: max(40px, env(safe-area-inset-bottom)); }
+  #installTip { background:#241c10; border:1px solid #4a3818; color:#e3b877; border-radius:14px; padding:10px 12px; margin-bottom:12px; font-size:13.5px; line-height:1.8; }
+</style>
+
+</head>
+<body>
+<div id="splash" class="splash"><img src="relax.jpg" alt=""></div>
+<header class="top">
+  <button class="icon-btn" id="btnBack" aria-label="رجوع" hidden>→</button>
+  <div class="brand">
+    <div class="logo"><img src="bean.jpg" alt=""></div>
+    <div><div class="b1">حبتين بن</div><div class="b2">مساعد وصفات xBloom</div></div>
+  </div>
+  <button class="icon-btn" id="btnSettings" aria-label="الإعدادات">⚙︎</button>
+</header>
+
+<main>
+  <div id="updateBar" class="update" hidden><span id="updateText">فيه نسخة جديدة من التطبيق</span><button class="btn gold" id="btnUpdate">حدّث</button></div>
+  <!-- HOME -->
+  <section id="home" class="view active">
+  <div id="installTip" hidden>📲 عشان يصير تطبيق على شاشتك: اضغط زر المشاركة <b>⬆︎</b> تحت في Safari، وبعدين <b>إضافة إلى الشاشة الرئيسية</b>.</div>
+    <div class="hero">
+      <img class="hero-art" src="v60.jpg" alt="">
+      <h1>صوّر كيس القهوة</h1>
+      <p>أقرا لك المعلومات المكتوبة عليه وأطلع لك وصفة مرتبة لمكينة xBloom — حار أو بارد.</p>
+      <div class="row2">
+        <button class="btn gold big" id="btnCamera">📷 صوّر الكيس</button>
+        <button class="btn ghost big" id="btnGallery">🖼️ من الصور</button>
+      </div>
+      <button class="btn link" id="btnManual">أو دخّل المعلومات بنفسك</button>
+    </div>
+    <h2 class="sec">وصفاتي المحفوظة</h2>
+    <div id="savedList" class="saved"></div>
+  </section>
+
+  <!-- BEAN -->
+  <section id="bean" class="view">
+    <div class="photo-row">
+      <img id="beanThumb" alt="">
+      <div class="status" id="beanStatus"></div>
+    </div>
+    <div id="aiSummary" class="summary" hidden></div>
+    <div class="card">
+      <div class="card-h">محتوى الكيس <span class="hint">صحّح أي شي غلط</span></div>
+      <label>اسم القهوة<input id="f_name" placeholder="مثال: Guji Hambela"></label>
+      <label>المحمصة<input id="f_roaster" placeholder="اسم المحمصة"></label>
+      <div class="grid2">
+        <label>البلد<select id="f_origin"></select></label>
+        <label>المنطقة / المزرعة<input id="f_region"></label>
+      </div>
+      <div class="grid2">
+        <label>المعالجة<select id="f_process">
+          <option value="">غير معروف</option><option value="washed">مغسولة</option><option value="natural">طبيعية (مجففة)</option>
+          <option value="honey">عسلية</option><option value="anaerobic">لاهوائية / تخمير</option><option value="other">أخرى</option></select></label>
+        <label>التحميص<select id="f_roast">
+          <option value="">غير معروف</option><option value="light">فاتح</option><option value="medium-light">فاتح-وسط</option>
+          <option value="medium">وسط</option><option value="medium-dark">وسط-غامق</option><option value="dark">غامق</option></select></label>
+      </div>
+      <div class="grid2">
+        <label>السلالة<input id="f_variety"></label>
+        <label>الارتفاع (م)<input id="f_altitude" inputmode="numeric" placeholder="1800-2000"></label>
+      </div>
+      <label>النكهات<input id="f_notes" placeholder="blueberry, jasmine, chocolate"></label>
+      <div id="notesChips" class="chips"></div>
+      <div id="bagRecipe" class="bagrec" hidden></div>
+    </div>
+    <button class="btn gold big full" id="btnToRecipe">اطلع الوصفة ←</button>
+    <details class="ocr"><summary>النص اللي انقرا من الصورة</summary><pre id="ocrText"></pre></details>
+  </section>
+
+  <!-- RECIPE -->
+  <section id="recipe" class="view">
+    <div class="seg" id="segMode">
+      <button data-v="hot" class="on">🔥 حار</button>
+      <button data-v="iced">🧊 بارد</button>
+    </div>
+
+    <div class="card">
+      <div class="card-h">حجم الكوب</div>
+      <div class="chips pick" id="cupChips"></div>
+      <div class="card-h mt">القوة</div>
+      <div class="seg small" id="segStrength">
+        <button data-v="light">خفيفة</button><button data-v="normal" class="on">عادية</button><button data-v="strong">قوية</button>
+      </div>
+    </div>
+
+    <div class="amounts" id="amounts"></div>
+
+    <div class="card">
+      <div class="card-h">إعدادات xBloom <button class="reset" id="btnReset">↺ رجّع الأصلي</button></div>
+      <div class="steppers" id="steppers"></div>
+      <div class="card-h mt">الصبات (Pours)</div>
+      <div id="pours"></div>
+      <div class="est" id="est"></div>
+    </div>
+
+    <div class="tips" id="tips"></div>
+
+    <label class="namefield">اسم الوصفة<input id="recipeName"></label>
+    <button class="btn gold big full" id="btnXbSave">☁️ احفظ في حساب xBloom</button>
+    <div class="row2">
+      <button class="btn ghost big" id="btnSave">💾 احفظ هني</button>
+      <button class="btn dark big" id="btnXbloom">☕ افتح xBloom</button>
+    </div>
+    <div class="row2">
+      <button class="btn ghost" id="btnCopy">📋 نسخ</button>
+      <button class="btn ghost" id="btnShare">↗︎ مشاركة</button>
+    </div>
+    <p class="fine" id="xbHint">"احفظ في حساب xBloom" يرسل الوصفة لحسابك وتطلع في تطبيق xBloom على طول. أول مرة سجّل دخول من ⚙︎ الإعدادات.</p>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="settings" class="view">
+    <div class="card" id="xbCard">
+      <div class="card-h">حساب xBloom <span class="hint" id="xbState">غير مسجّل</span></div>
+      <p class="fine">سجّل دخول بنفس إيميل وباسوورد تطبيق xBloom، وأي وصفة تحفظها تطلع لك في تطبيق xBloom وعلى المكينة.</p>
+      <div id="xbLoginForm">
+        <label>الإيميل<input id="xb_email" type="email" dir="ltr" autocomplete="username"></label>
+        <label>الباسوورد<input id="xb_pass" type="password" dir="ltr" autocomplete="current-password"></label>
+        <button class="btn gold full" id="btnXbLogin">تسجيل الدخول</button>
+      </div>
+      <button class="btn ghost full" id="btnXbLogout" hidden>تسجيل الخروج</button>
+    </div>
+    <div class="card">
+      <div class="card-h">قراءة ذكية بالذكاء الاصطناعي <span class="hint">اختياري</span></div>
+      <p class="fine">بدونها التطبيق يقرا النص الإنجليزي من الكيس ويطلع الوصفة. مع مفتاح AI يقرا العربي والتصاميم الصعبة بدقة أعلى.</p>
+      <label>المزوّد<select id="s_provider">
+        <option value="none">بدون (قراءة محلية فقط)</option>
+        <option value="claude">Claude (Anthropic)</option>
+        <option value="gemini">Gemini (Google)</option>
+      </select></label>
+      <label>مفتاح API<input id="s_key" type="password" autocomplete="off" placeholder="sk-ant-... أو AIza..."></label>
+      <label>الموديل<input id="s_model" dir="ltr"></label>
+      <button class="btn gold full" id="btnSaveSettings">حفظ</button>
+    </div>
+    <div class="card">
+      <div class="card-h">النسخ الاحتياطي</div>
+      <div class="row2">
+        <button class="btn ghost" id="btnExport">تصدير الوصفات</button>
+        <button class="btn ghost" id="btnImport">استيراد</button>
+      </div>
+    </div>
+    <p class="fine center">حبتين بن · Two Beans H &amp; Z · <span id="appVer"></span></p>
+  </section>
+</main>
+
+<div id="loading" class="loading" hidden><div class="spin"></div><div id="loadingText">جاري القراءة…</div></div>
+<div id="toast" class="toast" hidden></div>
+
+<script src="web-bridge.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+<script>
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  const standalone = window.navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  if (!standalone && /iPhone|iPad|iPod/.test(navigator.userAgent)) document.getElementById('installTip').hidden = false;
+</script>
+</body>
+</html>
