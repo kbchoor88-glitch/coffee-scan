@@ -1,6 +1,18 @@
 {
  "recipes": [
   {
+   "id": "rmybrjivz",
+   "date": "2026-12-31T16:13:22.494Z",
+   "name": "Ricardo",
+   "roaster": "Air",
+   "note": "",
+   "image": "img/rmybrjivz.jpg",
+   "bean": {},
+   "recipe": null,
+   "link": "https://share-h5.xbloom.com/?id=WDIc4TTNiGdUhrjmcP%2FoZQ%3D%3D",
+   "mode": "iced"
+  },
+  {
    "id": "rmybritgs",
    "date": "2026-12-31T16:12:47.481Z",
    "name": "Ricardo",
@@ -111,5 +123,5 @@
    "edited": "2026-12-31T14:50:12.744Z"
   }
  ],
- "updated": "2026-12-31T16:12:48.449Z"
+ "updated": "2026-12-31T16:13:23.119Z"
 }
