@@ -1,6 +1,18 @@
 {
  "recipes": [
   {
+   "id": "rmybrlyzy",
+   "date": "2026-12-31T16:15:17.003Z",
+   "name": "فازندا",
+   "roaster": "soil",
+   "note": "",
+   "image": "img/rmybrlyzy.jpg",
+   "bean": {},
+   "recipe": null,
+   "link": "https://share-h5.xbloom.com/?id=sDyk2fvIcLJ6owcsfmWW4g%3D%3D",
+   "mode": "hot"
+  },
+  {
    "id": "rmybrlcwf",
    "date": "2026-12-31T16:14:45.644Z",
    "name": "فازندا",
@@ -135,5 +147,5 @@
    "edited": "2026-12-31T14:50:12.744Z"
   }
  ],
- "updated": "2026-12-31T16:14:46.186Z"
+ "updated": "2026-12-31T16:15:17.557Z"
 }
