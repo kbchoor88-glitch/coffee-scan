@@ -1,6 +1,18 @@
 {
  "recipes": [
   {
+   "id": "rmybrz0b8",
+   "date": "2026-12-31T16:25:22.590Z",
+   "name": "كت كات",
+   "roaster": "بلاك نايت",
+   "note": "",
+   "image": "img/rmybrz0b8.jpg",
+   "bean": {},
+   "recipe": null,
+   "link": "https://share-h5.xbloom.com/?id=%2Bw4F%2Fb3DQ9nGwW9iZx3p4w%3D%3D",
+   "mode": "iced"
+  },
+  {
    "id": "rmybrwgzh",
    "date": "2026-12-31T16:23:24.416Z",
    "name": "rio",
@@ -186,5 +198,5 @@
    "edited": "2026-12-31T14:50:12.744Z"
   }
  ],
- "updated": "2026-12-31T16:23:24.962Z"
+ "updated": "2026-12-31T16:25:23.145Z"
 }
