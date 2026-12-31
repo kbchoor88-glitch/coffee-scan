@@ -1,6 +1,18 @@
 {
  "recipes": [
   {
+   "id": "rmybrwgzh",
+   "date": "2026-12-31T16:23:24.416Z",
+   "name": "rio",
+   "roaster": "BUZzly",
+   "note": "",
+   "image": "img/rmybrwgzh.jpg",
+   "bean": {},
+   "recipe": null,
+   "link": "https://share-h5.xbloom.com/?id=L6MUIeFWndAd1TMPD5Wq%2Fw%3D%3D",
+   "mode": "iced"
+  },
+  {
    "id": "rmybrtubr",
    "date": "2026-12-31T16:21:21.464Z",
    "name": "sleep head",
@@ -174,5 +186,5 @@
    "edited": "2026-12-31T14:50:12.744Z"
   }
  ],
- "updated": "2026-12-31T16:21:21.995Z"
+ "updated": "2026-12-31T16:23:24.962Z"
 }
