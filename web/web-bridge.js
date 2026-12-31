@@ -230,7 +230,7 @@
     shareText(t) { if (navigator.share) navigator.share({ text: t }).catch(() => { }); else this.copyText(t); },
     toast(t) { window.__toast && window.__toast(t); },
     appVersion() { return 'web'; },
-    openUrl(u) { window.open(u, '_blank'); },
+    openUrl(u) { window.location.href = u; },
     checkUpdate() { },
 
     xbStatus() { const a = acct(); return JSON.stringify({ signedIn: !!a.token, email: a.email || '' }); },

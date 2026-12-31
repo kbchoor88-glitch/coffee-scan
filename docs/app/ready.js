@@ -18,10 +18,10 @@
     .replace(/[\u064B-\u065F\u0670]/g, '').replace(/[إأآا]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ـ/g, '');
   function haystack(r) {
     const b = r.bean || {};
-    return normAr([r.name, r.roaster, r.note, b.origin, arOrigin(b.origin), b.region, b.variety,
+    return normAr([r.name, r.roaster, r.note, r.link ? 'xbloom' : '', b.origin, arOrigin(b.origin), b.region, b.variety,
       b.process, b.process && E.ar.process[b.process], b.roast, b.roast && E.ar.roast[b.roast],
       (b.notes || []).join(' '), (b.notes || []).map(n => E.NOTES[n] || '').join(' '),
-      r.recipe && r.recipe.mode === 'iced' ? 'بارد iced ثلج' : 'حار hot'].join(' '));
+      r.recipe ? (r.recipe.mode === 'iced' ? 'بارد iced ثلج' : 'حار hot') : ''].join(' '));
   }
   const utf8b64 = str => { const u = new TextEncoder().encode(str); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
   const b64utf8 = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g, '')), c => c.charCodeAt(0)));
@@ -44,10 +44,10 @@
   function card(r) {
     const b = r.bean || {}, rc = r.recipe || {};
     const im = imgUrl(r);
-    const meta = [arOrigin(b.origin), b.roast && E.ar.roast[b.roast], rc.dose && rc.dose + 'g'].filter(Boolean).join(' · ');
+    const meta = [arOrigin(b.origin), b.roast && E.ar.roast[b.roast], rc.dose && rc.dose + 'g'].filter(Boolean).join(' · ') || r.roaster || '';
     return `<div class="rc" data-rid="${esc(r.id)}">
-      <div class="im">${im ? `<img src="${esc(im)}" loading="lazy" alt="">` : '☕'}</div>
-      <span class="badge">${rc.mode === 'iced' ? '🧊' : '🔥'}</span>
+      <div class="im">${im ? `<img src="${esc(im)}" loading="lazy" alt="" onerror="this.replaceWith(document.createTextNode('☕'))">` : '☕'}</div>
+      <span class="badge">${rc.mode === 'iced' ? '🧊' : rc.mode === 'hot' ? '🔥' : '☕'}</span>
       <div class="tx"><div class="n">${esc(r.name)}</div><div class="m">${esc(meta || r.roaster || '')}</div></div></div>`;
   }
   function renderHome() {
@@ -69,6 +69,16 @@
   // ---------- detail ----------
   function detailHtml(r) {
     const b = r.bean || {}, rc = r.recipe;
+    if (!rc) {
+      const im0 = imgUrl(r);
+      const chips0 = [arOrigin(b.origin), b.process && E.ar.process[b.process], b.roast && 'تحميص ' + E.ar.roast[b.roast]]
+        .filter(Boolean).map(t => `<span class="chip">${esc(t)}</span>`).join('');
+      return `${im0 ? `<img class="rd-hero" src="${esc(im0)}" alt="">` : ''}
+        <div class="rd-title">${esc(r.name)}</div><div class="rd-sub">${esc(r.roaster || '')}</div>
+        ${chips0 ? `<div class="chips" style="margin-bottom:12px">${chips0}</div>` : ''}
+        ${r.note ? `<div class="rd-note">💬 ${esc(r.note)}</div>` : ''}
+        <p class="fine">اضغط الزر وتنفتح الوصفة في تطبيق xBloom، ومنه احفظها عندك.</p>`;
+    }
     const im = imgUrl(r);
     const chips = [arOrigin(b.origin), b.region, b.process && E.ar.process[b.process], b.roast && 'تحميص ' + E.ar.roast[b.roast], b.variety]
       .filter(Boolean).map(t => `<span class="chip">${esc(t)}</span>`).join('');
@@ -103,9 +113,14 @@
     current = r;
     $('#rdBody').innerHTML = detailHtml(r);
     $('#rdDelete').hidden = !(isAdmin() && !fromLocal);
+    $('#rdOpenLink').hidden = !r.link;
+    $('#rdXbSave').hidden = !r.recipe;
+    $('#rdSaveLocal').closest('.row2').hidden = !r.recipe;
+    $('#rdCopy').closest('.row2').hidden = !r.recipe && !r.link;
     App.show('readyDetail');
   }
-  const text = r => E.recipeText(r.bean || {}, r.recipe, r.name) + (r.note ? '\n💬 ' + r.note : '');
+  const text = r => (r.recipe ? E.recipeText(r.bean || {}, r.recipe, r.name) : '☕ ' + r.name) + (r.note ? '\n💬 ' + r.note : '') + (r.link ? '\n' + r.link : '');
+  const openLink = r => { if (r && r.link && A) A.openUrl(r.link); };
 
   function saveToXbloom() {
     const r = current; if (!r) return;
@@ -121,7 +136,7 @@
     const recipes = LS.get('recipes', []);
     if (recipes.some(x => x.fixed && x.readyId === r.id)) { toast('محفوظة عندك من قبل ✓'); return; }
     recipes.unshift({ id: Date.now(), date: new Date().toISOString(), name: r.name, bean: r.bean || {}, thumb: imgUrl(r),
-      mode: r.recipe.mode, recipe: r.recipe, fixed: true, readyId: r.id, roaster: r.roaster, note: r.note, image: r.image });
+      mode: r.recipe.mode, recipe: r.recipe, fixed: true, readyId: r.id, roaster: r.roaster, note: r.note, image: r.image, link: r.link });
     LS.set('recipes', recipes);
     toast('انحفظت في وصفاتك ✓');
   }
@@ -181,17 +196,21 @@
     });
   }
 
-  function openPublish() {
+  function openPublish(fromRecipe) {
     const st = App.state;
-    if (!st.recipe) return;
-    const full = st.thumb && A && A.getImage ? A.getImage() : '';
-    pub = { img: st.thumb || '', b64: full || '' };
+    pub = { img: '', b64: '', withRecipe: !!(fromRecipe && st.recipe) };
+    if (pub.withRecipe) {
+      pub.img = st.thumb || ''; pub.b64 = (st.thumb && A && A.getImage) ? A.getImage() : '';
+      $('#pubName').value = $('#recipeName').value.trim() || st.bean.name || '';
+      $('#pubRoaster').value = st.bean.roaster || '';
+      const r = st.recipe;
+      $('#pubSummary').textContent = `${r.mode === 'iced' ? '🧊 بارد' : '🔥 حار'} · ${r.dose} غ قهوة · ${r.water} مل ماي${r.ice ? ' · ' + r.ice + ' غ ثلج' : ''} · طحنة ${r.grind} · ${r.temp}°`;
+    } else {
+      $('#pubName').value = ''; $('#pubRoaster').value = '';
+      $('#pubSummary').textContent = 'حط رابط الوصفة من xBloom، وأول ما أحد يضغط عليها تنفتح له في تطبيق xBloom.';
+    }
     $('#pubImg').src = pub.img;
-    $('#pubName').value = $('#recipeName').value.trim() || st.bean.name || '';
-    $('#pubRoaster').value = st.bean.roaster || '';
-    $('#pubNote').value = '';
-    const r = st.recipe;
-    $('#pubSummary').textContent = `${r.mode === 'iced' ? '🧊 بارد' : '🔥 حار'} · ${r.dose} غ قهوة · ${r.water} مل ماي${r.ice ? ' · ' + r.ice + ' غ ثلج' : ''} · طحنة ${r.grind} · ${r.temp}°`;
+    $('#pubLink').value = ''; $('#pubNote').value = '';
     App.show('publish');
   }
   function pickPublishPhoto() {
@@ -208,15 +227,22 @@
     const st = App.state, name = $('#pubName').value.trim();
     if (!name) { toast('حط اسم للوصفة'); return; }
     if (!pub.b64 && !pub.img) { toast('اختار صورة للمحصول'); return; }
+    const linkRaw = $('#pubLink').value.trim();
+    const link = (linkRaw.match(/https?:\/\/\S+/) || [''])[0];
+    if (linkRaw && !link) { toast('الرابط لازم يبدأ بـ https://'); return; }
+    if (!link && !pub.withRecipe) { toast('حط رابط الوصفة من xBloom'); return; }
     loading(true, 'أنشر الوصفة…');
     try {
       const id = 'r' + Date.now().toString(36);
       const photo = await resizeB64(pub.b64 || pub.img, 900, 0.82);
       await putFile(`docs/recipes/img/${id}.jpg`, photo, `Ready recipe photo: ${name}`);
-      const bean = { ...st.bean, notes: [...(st.bean.notes || [])] }; delete bean.name;
-      const rc = JSON.parse(JSON.stringify(st.recipe)); delete rc.tips;
+      let bean = {}, rc = null;
+      if (pub.withRecipe) {
+        bean = { ...st.bean, notes: [...(st.bean.notes || [])] }; delete bean.name;
+        rc = JSON.parse(JSON.stringify(st.recipe)); delete rc.tips;
+      }
       const entry = { id, date: new Date().toISOString(), name, roaster: $('#pubRoaster').value.trim(),
-        note: $('#pubNote').value.trim(), image: `img/${id}.jpg`, bean, recipe: rc };
+        note: $('#pubNote').value.trim(), image: `img/${id}.jpg`, bean, recipe: rc, link };
       list = await writeIndex(rs => [entry, ...rs.filter(x => x.id !== id)], `Ready recipe: ${name}`);
       // show right away from memory; the site itself updates in about a minute
       list = list.map(x => x.id === id ? { ...entry, preview: 'data:image/jpeg;base64,' + photo } : x);
@@ -244,6 +270,7 @@
     $('#adminState').textContent = on ? '✓ مفعّل' : 'مقفل';
     $('#ghToken').closest('label').hidden = on; $('#btnAdminSave').hidden = on; $('#btnAdminOff').hidden = !on;
     $('#btnPublish').hidden = !on;
+    $('#btnReadyAdd').hidden = !on;
   }
 
   // ---------- wiring ----------
@@ -252,7 +279,11 @@
     $('#btnReadyAll').onclick = $('#btnReadyHero').onclick = () => { App.show('ready'); renderGrid(); load(); };
     // pick up new recipes whenever the app comes back to the front
     document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
-    const onCard = e => { const c = e.target.closest('.rc'); if (!c) return; const r = list.find(x => x.id === c.dataset.rid); if (r) open(r); };
+    const onCard = e => {
+      const c = e.target.closest('.rc'); if (!c) return;
+      const r = list.find(x => x.id === c.dataset.rid); if (!r) return;
+      if (r.link && !isAdmin()) openLink(r); else open(r);
+    };
     $('#readyStrip').addEventListener('click', onCard);
     $('#readyGrid').addEventListener('click', onCard);
     $('#readySearch').addEventListener('input', renderGrid);
@@ -266,7 +297,9 @@
     $('#rdCopy').onclick = () => current && A && A.copyText(text(current));
     $('#rdShare').onclick = () => current && A && A.shareText(text(current) + '\n\nحبتين بن: https://kbchoor88-glitch.github.io/coffee-scan/');
     $('#rdDelete').onclick = doDelete;
-    $('#btnPublish').onclick = openPublish;
+    $('#btnPublish').onclick = () => openPublish(true);
+    $('#btnReadyAdd').onclick = () => openPublish(false);
+    $('#rdOpenLink').onclick = () => openLink(current);
     $('#pubPick').onclick = pickPublishPhoto;
     $('#pubGo').onclick = doPublish;
 
@@ -291,5 +324,5 @@
   }
 
   window.Ready = { init, renderHome, openLocal: x => open({ id: x.readyId || x.id, name: x.name, roaster: x.roaster, note: x.note,
-    image: x.image || x.thumb, bean: x.bean, recipe: x.recipe }, true), reload: load };
+    image: x.image || x.thumb, bean: x.bean, recipe: x.recipe, link: x.link }, true), reload: load };
 })();

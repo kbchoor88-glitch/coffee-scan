@@ -132,12 +132,14 @@
   <!-- READY RECIPES -->
   <section id="ready" class="view">
     <div class="search"><input id="readySearch" type="search" placeholder="🔍 دوّر: اسم، محمصة، بلد، نكهة…" autocomplete="off"></div>
+    <button class="btn gold full" id="btnReadyAdd" hidden style="margin:0 0 10px">➕ أضف وصفة جاهزة</button>
     <div class="seg small" id="readyFilter"><button data-v="all" class="on">الكل</button><button data-v="hot">🔥 حار</button><button data-v="iced">🧊 بارد</button></div>
     <div id="readyGrid" class="rgrid"></div>
   </section>
 
   <section id="readyDetail" class="view">
     <div id="rdBody"></div>
+    <button class="btn gold big full" id="rdOpenLink" hidden>☕ افتحها في xBloom</button>
     <button class="btn gold big full" id="rdXbSave">☁️ احفظ في حساب xBloom</button>
     <div class="row2">
       <button class="btn ghost big" id="rdSaveLocal">💾 احفظ عندي</button>
@@ -154,6 +156,7 @@
     <div class="card">
       <div class="card-h">نشر وصفة جاهزة <span class="hint">تطلع للكل</span></div>
       <div class="pubphoto"><img id="pubImg" alt=""><button class="btn ghost" id="pubPick">🖼️ اختار صورة المحصول</button></div>
+      <label>رابط الوصفة من xBloom<input id="pubLink" dir="ltr" inputmode="url" placeholder="الصق رابط المشاركة من تطبيق xBloom"></label>
       <label>اسم الوصفة<input id="pubName"></label>
       <label>المحمصة<input id="pubRoaster"></label>
       <label>ملاحظة للناس (اختياري)<textarea id="pubNote" rows="3" placeholder="مثلاً: تطلع حلوة مع ثلج زيادة"></textarea></label>
