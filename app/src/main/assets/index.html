@@ -134,14 +134,16 @@
       <button class="btn ghost" id="rdCopy">📋 نسخ</button>
       <button class="btn ghost" id="rdShare">↗︎ مشاركة</button>
     </div>
+    <button class="btn ghost full" id="rdEdit" hidden style="margin-top:14px">✏️ عدّل الوصفة</button>
     <button class="btn ghost full danger" id="rdDelete" hidden>🗑 احذفها من الوصفات الجاهزة</button>
   </section>
 
   <section id="publish" class="view">
     <div class="card">
-      <div class="card-h">نشر وصفة جاهزة <span class="hint">تطلع للكل</span></div>
+      <div class="card-h"><span id="pubTitle">نشر وصفة جاهزة</span> <span class="hint">تطلع للكل</span></div>
       <div class="pubphoto"><img id="pubImg" alt=""><button class="btn ghost" id="pubPick">🖼️ اختار صورة المحصول</button></div>
       <label>رابط الوصفة من xBloom<input id="pubLink" dir="ltr" inputmode="url" placeholder="الصق رابط المشاركة من تطبيق xBloom"></label>
+      <div class="seg small" id="pubMode" style="margin-bottom:12px"><button data-v="hot" class="on">🔥 حار</button><button data-v="iced">🧊 بارد</button></div>
       <label>اسم الوصفة<input id="pubName"></label>
       <label>المحمصة<input id="pubRoaster"></label>
       <label>ملاحظة للناس (اختياري)<textarea id="pubNote" rows="3" placeholder="مثلاً: تطلع حلوة مع ثلج زيادة"></textarea></label>
