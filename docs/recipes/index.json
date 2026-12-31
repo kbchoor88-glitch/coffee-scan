@@ -1,6 +1,18 @@
 {
  "recipes": [
   {
+   "id": "rmybra8oh",
+   "date": "2026-12-31T16:06:07.250Z",
+   "name": "Rocy Road",
+   "roaster": "factory coffee",
+   "note": "",
+   "image": "img/rmybra8oh.jpg",
+   "bean": {},
+   "recipe": null,
+   "link": "https://share-h5.xbloom.com/?id=vkfjjRA9Q5Vjx1ed8ZSWbg%3D%3D",
+   "mode": "hot"
+  },
+  {
    "id": "rmybr94dw",
    "date": "2026-12-31T16:05:15.077Z",
    "name": "Rocky RoAD",
@@ -51,5 +63,5 @@
    "edited": "2026-12-31T14:50:12.744Z"
   }
  ],
- "updated": "2026-12-31T16:05:15.602Z"
+ "updated": "2026-12-31T16:06:07.826Z"
 }
