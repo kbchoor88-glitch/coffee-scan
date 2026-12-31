@@ -1,6 +1,18 @@
 {
  "recipes": [
   {
+   "id": "rmybrd42m",
+   "date": "2026-12-31T16:08:21.459Z",
+   "name": "Wafar",
+   "roaster": "آش",
+   "note": "",
+   "image": "img/rmybrd42m.jpg",
+   "bean": {},
+   "recipe": null,
+   "link": "https://share-h5.xbloom.com/?id=p%2BbRdpRDu2xzM45JAWUYFg%3D%3D",
+   "mode": "iced"
+  },
+  {
    "id": "rmybra8oh",
    "date": "2026-12-31T16:06:07.250Z",
    "name": "Rocy Road",
@@ -63,5 +75,5 @@
    "edited": "2026-12-31T14:50:12.744Z"
   }
  ],
- "updated": "2026-12-31T16:06:07.826Z"
+ "updated": "2026-12-31T16:08:24.307Z"
 }
