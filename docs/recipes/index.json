@@ -1,6 +1,18 @@
 {
  "recipes": [
   {
+   "id": "rmybrg6vj",
+   "date": "2026-12-31T16:10:44.527Z",
+   "name": "روماريو",
+   "roaster": "جبلة",
+   "note": "",
+   "image": "img/rmybrg6vj.jpg",
+   "bean": {},
+   "recipe": null,
+   "link": "https://share-h5.xbloom.com/?id=adBEoIQuPg5wvRuvfPmkDA%3D%3D",
+   "mode": "hot"
+  },
+  {
    "id": "rmybrfbns",
    "date": "2026-12-31T16:10:08.244Z",
    "name": "روماريو",
@@ -87,5 +99,5 @@
    "edited": "2026-12-31T14:50:12.744Z"
   }
  ],
- "updated": "2026-12-31T16:10:08.821Z"
+ "updated": "2026-12-31T16:10:45.072Z"
 }
