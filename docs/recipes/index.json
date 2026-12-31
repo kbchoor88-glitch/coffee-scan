@@ -1,6 +1,18 @@
 {
  "recipes": [
   {
+   "id": "rmybr4zfl",
+   "date": "2026-12-31T16:02:03.876Z",
+   "name": "تراميسو",
+   "roaster": "كرايسس",
+   "note": "",
+   "image": "img/rmybr4zfl.jpg",
+   "bean": {},
+   "recipe": null,
+   "link": "https://share-h5.xbloom.com/?id=NbYp%2FqHiSxWEHC7M1QLoxw%3D%3D",
+   "mode": "iced"
+  },
+  {
    "id": "rmybo9w1p",
    "date": "2026-12-31T14:41:52.833Z",
    "name": "باردة",
@@ -14,5 +26,5 @@
    "edited": "2026-12-31T14:50:12.744Z"
   }
  ],
- "updated": "2026-12-31T14:50:13.866Z"
+ "updated": "2026-12-31T16:02:04.688Z"
 }
