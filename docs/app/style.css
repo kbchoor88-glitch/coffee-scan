@@ -160,3 +160,6 @@ input:focus, select:focus { border-color: var(--gold); }
 .pubphoto img:not([src]), .pubphoto img[src=""] { visibility: hidden; }
 textarea { display: block; width: 100%; margin-top: 5px; background: var(--card2); border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; font: inherit; color: inherit; resize: vertical; }
 .btn.danger { color: #e57a6a; margin-top: 14px; }
+
+.btn.readybtn { background: #000; color: var(--gold2); border: 1px solid var(--gold); display: flex; align-items: center; justify-content: center; gap: 8px; }
+.readybtn .cnt { background: var(--gold); color: #1b140a; border-radius: 20px; padding: 0 9px; font-size: 13px; line-height: 22px; }

@@ -55,6 +55,7 @@
     const items = list.slice(0, 8);
     el.innerHTML = items.length ? items.map(card).join('') : `<div class="empty">${isAdmin() ? 'ما في وصفات جاهزة للحين — انشر أول وصفة من صفحة أي وصفة 📢' : 'الوصفات الجاهزة بتنزل هني قريب ☕'}</div>`;
     $('#btnReadyAll').hidden = !list.length;
+    $('#readyCount').hidden = !list.length; $('#readyCount').textContent = list.length;
   }
   function renderGrid() {
     const q = normAr($('#readySearch').value.trim());
@@ -248,7 +249,7 @@
   // ---------- wiring ----------
   function init() {
     App = window.App; ({ $, E, A, LS, esc, toast, loading } = App);
-    $('#btnReadyAll').onclick = () => { App.show('ready'); renderGrid(); load(); };
+    $('#btnReadyAll').onclick = $('#btnReadyHero').onclick = () => { App.show('ready'); renderGrid(); load(); };
     // pick up new recipes whenever the app comes back to the front
     document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
     const onCard = e => { const c = e.target.closest('.rc'); if (!c) return; const r = list.find(x => x.id === c.dataset.rid); if (r) open(r); };
