@@ -1,6 +1,18 @@
 {
  "recipes": [
   {
+   "id": "rmybritgs",
+   "date": "2026-12-31T16:12:47.481Z",
+   "name": "Ricardo",
+   "roaster": "Air",
+   "note": "",
+   "image": "img/rmybritgs.jpg",
+   "bean": {},
+   "recipe": null,
+   "link": "https://share-h5.xbloom.com/?id=9xIQ9oWoHOZfKfvETsWOGw%3D%3D",
+   "mode": "hot"
+  },
+  {
    "id": "rmybrg6vj",
    "date": "2026-12-31T16:10:44.527Z",
    "name": "روماريو",
@@ -99,5 +111,5 @@
    "edited": "2026-12-31T14:50:12.744Z"
   }
  ],
- "updated": "2026-12-31T16:10:45.072Z"
+ "updated": "2026-12-31T16:12:48.449Z"
 }
