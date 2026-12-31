@@ -194,6 +194,7 @@
     takePhoto() { pick(true); },
     pickPhoto() { pick(false); },
     hasImage() { return !!lastImageB64; },
+    getImage() { return lastImageB64 || ''; },
 
     async aiAnalyze(provider, key, model, prompt) {
       const res = { ok: false, status: 0, body: '' };

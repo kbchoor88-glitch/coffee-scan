@@ -46,6 +46,8 @@
       </div>
       <button class="btn link" id="btnManual">أو دخّل المعلومات بنفسك</button>
     </div>
+    <div class="sec-row"><h2 class="sec">☕ وصفات جاهزة</h2><button class="btn link sm" id="btnReadyAll">عرض الكل ←</button></div>
+    <div id="readyStrip" class="strip"></div>
     <h2 class="sec">وصفاتي المحفوظة</h2>
     <div id="savedList" class="saved"></div>
   </section>
@@ -119,11 +121,45 @@
       <button class="btn ghost big" id="btnSave">💾 احفظ هني</button>
       <button class="btn dark big" id="btnXbloom">☕ افتح xBloom</button>
     </div>
+    <button class="btn dark full" id="btnPublish" hidden>📢 انشرها في الوصفات الجاهزة</button>
     <div class="row2">
       <button class="btn ghost" id="btnCopy">📋 نسخ</button>
       <button class="btn ghost" id="btnShare">↗︎ مشاركة</button>
     </div>
     <p class="fine" id="xbHint">"احفظ في حساب xBloom" يرسل الوصفة لحسابك وتطلع في تطبيق xBloom على طول. أول مرة سجّل دخول من ⚙︎ الإعدادات.</p>
+  </section>
+
+  <!-- READY RECIPES -->
+  <section id="ready" class="view">
+    <div class="search"><input id="readySearch" type="search" placeholder="🔍 دوّر: اسم، محمصة، بلد، نكهة…" autocomplete="off"></div>
+    <div class="seg small" id="readyFilter"><button data-v="all" class="on">الكل</button><button data-v="hot">🔥 حار</button><button data-v="iced">🧊 بارد</button></div>
+    <div id="readyGrid" class="rgrid"></div>
+  </section>
+
+  <section id="readyDetail" class="view">
+    <div id="rdBody"></div>
+    <button class="btn gold big full" id="rdXbSave">☁️ احفظ في حساب xBloom</button>
+    <div class="row2">
+      <button class="btn ghost big" id="rdSaveLocal">💾 احفظ عندي</button>
+      <button class="btn dark big" id="rdOpenXb">☕ افتح xBloom</button>
+    </div>
+    <div class="row2">
+      <button class="btn ghost" id="rdCopy">📋 نسخ</button>
+      <button class="btn ghost" id="rdShare">↗︎ مشاركة</button>
+    </div>
+    <button class="btn ghost full danger" id="rdDelete" hidden>🗑 احذفها من الوصفات الجاهزة</button>
+  </section>
+
+  <section id="publish" class="view">
+    <div class="card">
+      <div class="card-h">نشر وصفة جاهزة <span class="hint">تطلع للكل</span></div>
+      <div class="pubphoto"><img id="pubImg" alt=""><button class="btn ghost" id="pubPick">🖼️ اختار صورة المحصول</button></div>
+      <label>اسم الوصفة<input id="pubName"></label>
+      <label>المحمصة<input id="pubRoaster"></label>
+      <label>ملاحظة للناس (اختياري)<textarea id="pubNote" rows="3" placeholder="مثلاً: تطلع حلوة مع ثلج زيادة"></textarea></label>
+      <div class="fine" id="pubSummary"></div>
+      <button class="btn gold big full" id="pubGo">📢 انشر</button>
+    </div>
   </section>
 
   <!-- SETTINGS -->
@@ -150,6 +186,13 @@
       <label>الموديل<input id="s_model" dir="ltr"></label>
       <button class="btn gold full" id="btnSaveSettings">حفظ</button>
     </div>
+    <div class="card" id="adminCard" hidden>
+      <div class="card-h">وضع المدير <span class="hint" id="adminState">مقفل</span></div>
+      <p class="fine">بمفتاح GitHub تقدر تنشر وصفات جاهزة تطلع لكل اللي عندهم التطبيق.</p>
+      <label>مفتاح GitHub (Token)<input id="ghToken" type="password" dir="ltr" autocomplete="off" placeholder="github_pat_..."></label>
+      <button class="btn gold full" id="btnAdminSave">تفعيل</button>
+      <button class="btn ghost full" id="btnAdminOff" hidden>إيقاف وضع المدير</button>
+    </div>
     <div class="card">
       <div class="card-h">النسخ الاحتياطي</div>
       <div class="row2">
@@ -166,6 +209,7 @@
 
 <script src="web-bridge.js"></script>
 <script src="engine.js"></script>
+<script src="ready.js"></script>
 <script src="app.js"></script>
 <script>
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

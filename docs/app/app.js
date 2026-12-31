@@ -24,7 +24,7 @@
     $('#btnBack').hidden = v === 'home';
     $('#btnSettings').hidden = v === 'settings';
     window.scrollTo(0, 0);
-    if (v === 'home') renderSaved();
+    if (v === 'home') { renderSaved(); window.Ready && window.Ready.renderHome(); }
   }
   window.onBack = function () {
     if (!$('#loading').hidden) return true;
@@ -65,6 +65,7 @@
   window.onImageCancelled = () => loading(false);
   window.onImageError = msg => { loading(false); toast(msg || 'صار خطأ'); };
   window.onImage = function (res) {
+    if (window.App.onImageHook && window.App.onImageHook(res)) return;
     state.thumb = res.thumb || ''; state.ocr = res.ocr || ''; state.ai = null; state.editingId = null;
     state.bean = E.parseBag(state.ocr);
     const s = settings();
@@ -267,6 +268,7 @@
     }
     const it = e.target.closest('.item'); if (!it) return;
     const x = LS.get('recipes', []).find(y => String(y.id) === it.dataset.id); if (!x) return;
+    if (x.fixed) { window.Ready.openLocal(x); return; }
     state.bean = { ...blankBean(), ...x.bean }; state.thumb = x.thumb || ''; state.ocr = x.ocr || ''; state.ai = x.ai || null;
     state.mode = x.mode; state.cup = x.cup; state.strength = x.strength || 'normal'; state.adj = { ...(x.adj || {}) }; state.editingId = x.id;
     setSeg('#segMode', state.mode); setSeg('#segStrength', state.strength);
@@ -290,7 +292,10 @@
   };
   window.onXbLogin = r => {
     loading(false); $('#xb_pass').value = '';
-    if (r.ok) { toast('تم تسجيل الدخول ✓'); renderXb(); if (pendingXbSave) { pendingXbSave = false; show('recipe'); doXbSave(); } }
+    if (r.ok) {
+      toast('تم تسجيل الدخول ✓'); renderXb();
+      if (pendingXbSave) { const f = pendingXbSave; pendingXbSave = false; if (typeof f === 'function') f(); else { show('recipe'); doXbSave(); } }
+    }
     else toast(r.err || 'ما قدرت أسجّل دخول');
   };
   $('#btnXbLogout').onclick = () => { if (A) A.xbLogout(); renderXb(); toast('طلعت من الحساب'); };
@@ -319,9 +324,13 @@
       if (confirm(msg + '\n\nتبي تنسخ تفاصيل المشكلة عشان ترسلها لصاحب التطبيق؟')) A.copyText(r.debug || e);
       return;
     }
-    const list = LS.get('recipes', []);
-    const it = list.find(x => String(x.id) === r.localId);
-    if (it && r.tableId) { it.xbId = r.tableId; LS.set('recipes', list); }
+    if (String(r.localId).startsWith('ready:')) {
+      const m = LS.get('readyXb', {}); if (r.tableId) { m[r.localId.slice(6)] = r.tableId; LS.set('readyXb', m); }
+    } else {
+      const list = LS.get('recipes', []);
+      const it = list.find(x => String(x.id) === r.localId);
+      if (it && r.tableId) { it.xbId = r.tableId; LS.set('recipes', list); }
+    }
     toast('انحفظت في حساب xBloom ✓');
   };
 
@@ -358,6 +367,12 @@
     setTimeout(() => window.onImage({ thumb: '', ocr: 'ONYX COFFEE LAB\nEthiopia Guji Hambela\nNatural Process\nHeirloom 74110\n2000-2200 MASL\nLight Roast\nBlueberry · Jasmine · Milk Chocolate' }), 400);
   }
 
+  window.App = {
+    state, show, toast, loading, LS, esc, A, E, $, xbStatus, renderSaved,
+    requireXbLogin(after) { pendingXbSave = after; loadSettings(); show('settings'); toast('سجّل دخول حساب xBloom أول'); },
+    onImageHook: null,
+  };
+  window.Ready && window.Ready.init();
   show('home', false);
   window.onUpdate = u => { state.updateUrl = u.url; $('#updateBar').hidden = false; };
   $('#btnUpdate').onclick = () => { if (A && state.updateUrl) A.openUrl(state.updateUrl); };

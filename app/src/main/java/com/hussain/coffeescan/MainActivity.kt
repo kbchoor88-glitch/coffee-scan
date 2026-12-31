@@ -158,6 +158,9 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface
         fun hasImage(): Boolean = lastImageB64 != null
 
+        @JavascriptInterface
+        fun getImage(): String = lastImageB64 ?: ""
+
         /** provider: "claude" | "gemini". Result delivered to JS onAiResult({ok,status,body}). */
         @JavascriptInterface
         fun aiAnalyze(provider: String, key: String, model: String, prompt: String) {
