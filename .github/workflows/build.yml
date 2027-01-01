@@ -20,16 +20,41 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.10.2
+      - name: Prepare signing key
+        env:
+          SIGNING_KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: |
+          if [ -z "$SIGNING_KEYSTORE_B64" ] || [ -z "$SIGNING_PASSWORD" ]; then
+            if [ "$GITHUB_REF" = "refs/heads/main" ]; then
+              echo "::error::Add SIGNING_KEYSTORE_B64 and SIGNING_PASSWORD in Settings > Secrets and variables > Actions"
+              exit 1
+            fi
+            echo "::warning::No signing secrets: building an unsigned test APK"
+            exit 0
+          fi
+          KS="$RUNNER_TEMP/release.p12"
+          printf '%s' "$SIGNING_KEYSTORE_B64" | tr -d '[:space:]' | base64 -d > "$KS"
+          keytool -list -keystore "$KS" -storepass:env SIGNING_PASSWORD -alias coffeescan
+          echo "SIGNING_KEYSTORE_FILE=$KS" >> "$GITHUB_ENV"
       - name: Build
-        run: gradle assembleDebug --no-daemon -PbuildNumber=${{ github.run_number }}
+        env:
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: gradle assembleRelease --no-daemon -PbuildNumber=${{ github.run_number }}
       - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk CoffeeScan.apk
+        run: cp app/build/outputs/apk/release/app-release*.apk CoffeeScan.apk
+      - name: Verify signature
+        if: env.SIGNING_KEYSTORE_FILE != ''
+        run: $(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner verify --print-certs CoffeeScan.apk
       - uses: actions/upload-artifact@v4
         with:
           name: CoffeeScan-apk
           path: CoffeeScan.apk
       - uses: softprops/action-gh-release@v2
+        if: github.ref == 'refs/heads/main'
         with:
           tag_name: build-${{ github.run_number }}
           name: CoffeeScan build ${{ github.run_number }}
           files: CoffeeScan.apk
+          body: |
+            إذا عندك نسخة قديمة (build-15 أو أقل) وما قبل التحديث: صدّر وصفاتك من الإعدادات، امسح التطبيق القديم، وبعدين ثبّت هذي النسخة. مرة وحدة بس.
