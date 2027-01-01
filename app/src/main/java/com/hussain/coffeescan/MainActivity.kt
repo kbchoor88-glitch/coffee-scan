@@ -14,6 +14,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.util.Base64
 import android.webkit.JavascriptInterface
+import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
@@ -62,6 +63,8 @@ class MainActivity : ComponentActivity() {
         web.settings.domStorageEnabled = true
         web.settings.allowFileAccess = true
         web.webViewClient = WebViewClient()
+        // Without a WebChromeClient, confirm() and prompt() are silently cancelled.
+        web.webChromeClient = WebChromeClient()
         web.addJavascriptInterface(Bridge(), "Android")
         setContentView(web)
         ViewCompat.setOnApplyWindowInsetsListener(web) { v, insets ->

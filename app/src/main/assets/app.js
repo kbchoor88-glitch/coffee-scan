@@ -352,13 +352,22 @@
     if (A) A.shareText(data); else navigator.clipboard?.writeText(data);
   };
   $('#btnImport').onclick = () => {
-    const t = prompt('الصق نص الوصفات المصدّرة:'); if (!t) return;
+    const box = $('#importBox'); box.hidden = !box.hidden;
+    if (!box.hidden) $('#importText').focus();
+  };
+  $('#btnImportSave').onclick = () => {
+    const t = $('#importText').value;
+    if (!t.trim()) { toast('الصق النص أول'); return; }
     try {
-      const arr = JSON.parse(t); if (!Array.isArray(arr)) throw 0;
+      // Chat apps can add text around the message, so read only the list itself.
+      const arr = JSON.parse(t.slice(Math.max(0, t.search(/\[\s*[{\]]/)), t.lastIndexOf(']') + 1)); if (!Array.isArray(arr)) throw 0;
       const list = LS.get('recipes', []); const ids = new Set(list.map(x => x.id));
-      arr.forEach(x => { if (x && x.bean && x.recipe && !ids.has(x.id)) list.push(x); });
-      LS.set('recipes', list); toast('تم الاستيراد ✓');
-    } catch (e) { toast('النص غلط'); }
+      let n = 0;
+      arr.forEach(x => { if (x && x.bean && x.recipe && !ids.has(x.id)) { ids.add(x.id); list.push(x); n++; } });
+      LS.set('recipes', list); renderSaved();
+      $('#importText').value = ''; $('#importBox').hidden = true;
+      toast(n ? `تم استيراد ${n} وصفة ✓` : 'ما في وصفات يديدة بالنص');
+    } catch (e) { toast('النص ناقص أو غلط، انسخه كامل'); }
   };
 
   // ---------- browser demo (no Android bridge) ----------
