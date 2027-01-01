@@ -1,6 +1,18 @@
 {
  "recipes": [
   {
+   "id": "rmydbd0kf",
+   "date": "2027-01-01T18:15:55.573Z",
+   "name": "Maltesesr",
+   "roaster": "Asant",
+   "note": "",
+   "image": "img/rmydbd0kf.jpg",
+   "bean": {},
+   "recipe": null,
+   "link": "https://share-h5.xbloom.com/?id=Qdc8WOCIp%2FdNu8JCpqGPVQ%3D%3D",
+   "mode": "iced"
+  },
+  {
    "id": "rmybrz0b8",
    "date": "2026-12-31T16:25:22.590Z",
    "name": "كت كات",
@@ -198,5 +210,5 @@
    "edited": "2026-12-31T14:50:12.744Z"
   }
  ],
- "updated": "2026-12-31T16:25:23.145Z"
+ "updated": "2027-01-01T18:15:56.496Z"
 }
