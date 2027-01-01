@@ -13,16 +13,21 @@ android {
         versionCode = (project.findProperty("buildNumber") as String?)?.toInt() ?: 1
         versionName = "build-" + ((project.findProperty("buildNumber") as String?) ?: "dev")
     }
+    // The signing key is never stored in the repo: CI passes it in from GitHub Secrets.
+    val keystorePath = System.getenv("SIGNING_KEYSTORE_FILE")
     signingConfigs {
-        getByName("debug") {
-            storeFile = file("coffeescan.keystore")
-            storePassword = "coffeescan"
+        if (!keystorePath.isNullOrEmpty()) create("release") {
+            storeFile = file(keystorePath)
+            storePassword = System.getenv("SIGNING_PASSWORD")
             keyAlias = "coffeescan"
-            keyPassword = "coffeescan"
+            keyPassword = System.getenv("SIGNING_PASSWORD")
         }
     }
     buildTypes {
-        release { isMinifyEnabled = false }
+        release {
+            isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("release")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
